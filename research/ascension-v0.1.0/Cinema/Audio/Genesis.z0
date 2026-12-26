@@ -1,0 +1,83 @@
+// MIWI SKY TIDE. Native acoustic gesture fitting and additive resynthesis.
+// 8 families x 96 radial centres x [common, velocity]. Linear map on two adjacent basis functions.
+@ptx(sm_75)
+fn residual(rows:u64, weights:u64, err:u64, count:i64)->void {
+ let t=block()*256+lane();if t<count {
+ let p=t*4;let k=integer(get(rows,p));let age=get(rows,p+1)*95.0;
+ let j=integer(age);if j>=95 {j=94;}let frac=age-real(j);
+ let v=get(rows,p+2);let i=k*192+2*j;
+ let u=get(weights,i)+v*get(weights,i+1);
+ let w=get(weights,i+2)+v*get(weights,i+3);
+ store(err,t,u+(w-u)*frac-get(rows,p+3));}
+}
+@ptx(sm_75)
+fn derive(rows:u64, err:u64, grad:u64, count:i64)->void {
+ let t=block()*256+lane();if t<count {
+ let p=t*4;let k=integer(get(rows,p));let age=get(rows,p+1)*95.0;
+ let j=integer(age);if j>=95 {j=94;}let frac=age-real(j);
+ let v=get(rows,p+2);let i=k*192+2*j;
+ let e=get(err,t);let z=e*frac;let d=e-z;
+ atom(grad,i,d);atom(grad,i+1,d*v);atom(grad,i+2,z);atom(grad,i+3,z*v);}
+}
+@ptx(sm_75)
+fn update(weights:u64, grad:u64, count:i64)->void {
+ let t=block()*256+lane();if t<count {
+ let lr=0.016;if t%2==1 {lr=0.037;}
+ acc(weights,t,-lr*get(grad,t));}
+}
+// The remaining kernels are forward rendering. Start and length are integer samples.
+// A voice is a finite bank. Parameters for one mode are
+// start, length, family, velocity, pitch, pitch excursion, motion Hz, phase,
+// pitch slope, brightness loss, left, right, modulator ratio, FM index, FM decay, stereo phase lag.
+@ptx(sm_75)
+fn modes(events:u64, weights:u64, left:u64, right:u64, width:i64, count:i64)->void {
+ let t=block()*256+lane();if t<count {
+ let j=t%width;let i=t/width*16;let n=integer(get(events,i+1));
+ if j<n {
+ let k=integer(get(events,i+2));let v=get(events,i+3);
+ let u=real(j)/real(n);let a=95.0*u;let m=integer(a);
+ let h=k*192+2*m;let p=get(weights,h)+v*get(weights,h+1);
+ let q=get(weights,h+2)+v*get(weights,h+3);
+ let gain=p+(q-p)*(a-real(m));
+ let s=real(j)/48000.0;
+ let amp=maxf(0.0,gain)*exp(-get(events,i+9)*u);
+ amp=amp*minf(1.0,real(j)/72.0)*minf(1.0,real(n-j)/384.0);
+ let base=6.28318530718*s;
+ let rad=base*get(events,i+4);
+ let fm=get(events,i+13)*sin(rad*get(events,i+12))*exp(-get(events,i+14)*u);
+ let phase=rad+get(events,i+7)+get(events,i+5)*sin(base*get(events,i+6))+base*get(events,i+8)*u+fm;
+ let dst=integer(get(events,i))+j;
+ atom(left,dst,amp*get(events,i+10)*sin(phase));
+ atom(right,dst,amp*get(events,i+11)*sin(phase+get(events,i+15)));
+ }}
+}
+// Cubic soft knee performed continuously on the mixed master.
+@ptx(sm_75)
+fn drive(input:u64, output:u64, count:i64)->void {
+ let t=block()*256+lane();if t<count {
+ let x=get(input,t);let mag=sqrt(x*x);
+ let y=x;if mag>0.66 {let d=mag-0.66;y=x*(0.66+d/(1.0+3.6*d))/mag;}
+ store(output,t,y);}
+}
+// Harmonic source + continuously changing spectral envelope.
+// Control frames are unvoiced air, phase, amplitude, fundamental and four formants.
+@ptx(sm_75)
+fn singing(frame:u64,out:u64,count:i64)->void {
+ let t=block()*256+lane();if t<count {
+ let p=t*8;let phase=get(frame,p+1);let f=get(frame,p+3);
+ let h=1;let scale=0.0;let sum=0.0;
+ while h<49 {
+ let k=real(h);let pitch=f*k;
+ if pitch<9000.0 {
+ let x=(pitch-get(frame,p+4))/91.0;
+ let y=(pitch-get(frame,p+5))/117.0;
+ let z=(pitch-get(frame,p+6))/160.0;
+ let u=(pitch-get(frame,p+7))/270.0;
+ let partial=0.055+0.98/(1.0+x*x)+0.54/(1.0+y*y)+0.27/(1.0+z*z)+0.12/(1.0+u*u);
+ let level=partial/(0.62+0.28*k+0.0038*k*k);
+ scale=scale+level*level;
+ let theta=phase*k+0.12*k+0.43*cos(k*0.99);
+ sum=sum+level*sin(theta);
+ }h=h+1;}
+ store(out,t,get(frame,p)+get(frame,p+2)*sum/sqrt(scale+0.005));}
+}

@@ -1,0 +1,144 @@
+tier kernel
+cap net.none
+fn channel(buf:*u8,n:i64,write:i64) -> i64 native64{
+0x894848ec8348 6 0x54894830244c 6 0x244489443824 6 0xfffffff6b940 6 0xc12944 3 
+0 0
+0x548b48c18948 6 0x24448b443024 6 0x28244c8d4c38 6 0x00202444c748 6 0x44c748000000 6 0x000000002824 6 0x750040247c83 6 0x08 1
+1 0
+0x06eb 2
+2 0
+0x83482824448b 6 0xc348c4 3
+}
+fn readexact(a:*u8,n:i64) -> i64{
+let mut i:i64=0
+while i<n{
+let m:i64=channel(a+i,n-i,0)
+if m<=0{return 0}
+i+=m
+}
+return 1
+}
+fn sendbuf(a:*u8,n:i64)->i64{
+ let mut i:i64=0
+ while i<n{
+  let m:i64=channel(a+i,n-i,1)
+  if m<=0{return 1}
+  i+=m
+ }
+ return 0
+}
+// Finite recurrent shift register. Current byte selects the coarse head,
+// a seeded projection of the two previous bytes selects its residual.
+fn bucket(h:i64,seed:i64)->i64{
+ let x:i64=h&255
+ let y:i64=(h>>8)&255
+ let z:i64=(h>>16)&255
+ return 256+x*16+((((y*(seed+1))>>4)^(z>>4))&15)
+}
+fn bump(hist:*i32,row:i64,label:i64)->i64{
+ hist[row*256+label]+=1
+ hist[1114112+row]+=1
+ return 0
+}
+fn train(src:*u8,hist:*i32,weights:*i32,seed:i64)->i64{
+ let mut h:i64=0
+ let mut i:i64=0
+ while i<98303{
+  h=((h<<8)|src[i])&16777215
+  if i>=2{
+   let target:i64=src[i+1] as i64
+   bump(hist,h&255,target)
+   bump(hist,bucket(h,seed),target)
+  }
+  i+=1
+ }
+ i=0
+ while i<1114112{
+  let row:i64=i>>8
+  let mut prior:i64=64
+  let mut alpha:i64=16
+  if row>=256{
+   prior=weights[((row-256)>>4)*256+(i&255)] as i64
+   alpha=48
+  }
+  let denominator:i64=hist[1114112+row]+alpha
+  let goal:i64=hist[i]*16384+prior*alpha
+  let mut value:i64=prior
+  let mut step:i64=0
+  while step<8{
+   let gradient:i64=denominator*value-goal
+   value-=gradient/(2*denominator)
+   step+=1
+  }
+  if value<1{value=1}
+  weights[i]=value as i32
+  i+=1
+ }
+ return 0
+}
+// Integer binary log in Q20. Squared mantissa stays below 2^62.
+fn lg(x:i64)->i64{
+ let mut a:i64=x
+ let mut s:i64=30*1048576
+ while a<1073741824{a=a*2
+  s-=1048576}
+ let mut b:i64=524288
+ while b>0{
+  a=(a*a)>>30
+  if a>=2147483648{a=a>>1
+   s+=b}
+  b=b>>1
+ }
+ return s
+}
+fn score(src:*u8,weights:*i32,seed:i64,residual:i64,out:*i64)->i64{
+ let mut h:i64=0
+ let mut i:i64=0
+ let mut right:i64=0
+ let mut loss:i64=0
+ while i<16383{
+  h=((h<<8)|src[i])&16777215
+  if i>=2{
+   let target:i64=src[i+1] as i64
+   let mut row:i64=h&255
+   if residual==1{row=bucket(h,seed)}
+   let start:i64=row*256
+   let mut sum:i64=0
+   let mut peak:i64=0
+   let mut winner:i64=0
+   let mut k:i64=0
+   while k<256{
+    let val:i64=weights[start+k] as i64
+    if val<1 || val>16384{return 8}
+    if val>peak{peak=val
+     winner=k}
+    sum+=val
+    k+=1
+   }
+   if winner==target{right+=1}
+   loss+=lg(sum)-lg(weights[start+target])
+  }
+  i+=1
+ }
+ out[0]=right
+ out[1]=(loss*1000000)/(16381*1048576)
+ return 0
+}
+export fn service(w:*u8)->i64{
+ if readexact(w,8)==0{return 3}
+ let args:*i32=w
+ let seed:i64=args[1] as i64
+ if seed!=42 && seed!=137 && seed!=256{return 4}
+ let src:*u8=w+64
+ let weights:*i32=w+100000
+ if args[0]==0{
+  if readexact(src,98304)==0{return 5}
+  train(src,w+5000000,weights,seed)
+  return sendbuf(w+100000,4456448)
+ }
+ if readexact(src,16384)==0{return 6}
+ if readexact(w+100000,4456448)==0{return 7}
+ if score(src,weights,seed,0,w+8)!=0{return 8}
+ if score(src,weights,seed,1,w+24)!=0{return 9}
+ return sendbuf(w+8,32)
+}

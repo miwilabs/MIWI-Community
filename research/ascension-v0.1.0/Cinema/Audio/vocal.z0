@@ -1,0 +1,22 @@
+// Harmonic source + continuously changing spectral envelope.
+// Control frames are unvoiced air, phase, amplitude, fundamental and four formants.
+@ptx(sm_75)
+fn singing(frame:u64,out:u64,count:i64)->void {
+ let t=block()*256+lane();if t<count {
+ let p=t*8;let phase=get(frame,p+1);let f=get(frame,p+3);
+ let h=1;let scale=0.0;let sum=0.0;
+ while h<49 {
+ let k=real(h);let pitch=f*k;
+ if pitch<9000.0 {
+ let x=(pitch-get(frame,p+4))/91.0;
+ let y=(pitch-get(frame,p+5))/117.0;
+ let z=(pitch-get(frame,p+6))/160.0;
+ let u=(pitch-get(frame,p+7))/270.0;
+ let partial=0.055+0.98/(1.0+x*x)+0.54/(1.0+y*y)+0.27/(1.0+z*z)+0.12/(1.0+u*u);
+ let level=partial/(0.62+0.28*k+0.0038*k*k);
+ scale=scale+level*level;
+ let theta=phase*k+0.12*k+0.43*cos(k*0.99);
+ sum=sum+level*sin(theta);
+ }h=h+1;}
+ store(out,t,get(frame,p)+get(frame,p+2)*sum/sqrt(scale+0.005));}
+}

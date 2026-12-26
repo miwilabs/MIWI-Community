@@ -1,0 +1,117 @@
+tier kernel
+cap net.none
+fn channel(buf:*u8,n:i64,write:i64) -> i64 native64{
+0x894848ec8348 6 0x54894830244c 6 0x244489443824 6 0xfffffff6b940 6 0xc12944 3 
+0 0
+0x548b48c18948 6 0x24448b443024 6 0x28244c8d4c38 6 0x00202444c748 6 0x44c748000000 6 0x000000002824 6 0x750040247c83 6 0x08 1
+1 0
+0x06eb 2
+2 0
+0x83482824448b 6 0xc348c4 3
+}
+fn readexact(a:*u8,n:i64) -> i64{
+let mut i:i64=0
+while i<n{
+let m:i64=channel(a+i,n-i,0)
+if m<=0{return 0}
+i+=m
+}
+return 1
+}
+fn sendbuf(a:*u8,n:i64)->i64{
+ let mut i:i64=0
+ while i<n{
+  let m:i64=channel(a+i,n-i,1)
+  if m<=0{return 1}
+  i+=m
+ }
+ return 0
+}
+// Finite recurrent shift register. Current byte selects the coarse head,
+// a seeded projection of the two previous bytes selects its residual.
+fn bucket(h:i64,seed:i64)->i64{
+ let x:i64=h&255
+ let y:i64=(h>>8)&255
+ let z:i64=(h>>16)&255
+ return 256+x*16+((((y*(seed+1))>>4)^(z>>4))&15)
+}
+fn argmax(w:*i32,row:i64)->i64{
+ let mut i:i64=0
+ let mut winner:i64=0
+ let mut top:i64=0
+ while i<256{
+  let v:i64=w[256*row+i] as i64
+  if v>top{top=v
+   winner=i}
+  i+=1
+ }
+ return winner
+}
+fn place(keys:*i64,key:i64)->i64{
+ let mut slot:i64=((key^(key>>29))*2654435761)&262143
+ while keys[slot]!=0 && keys[slot]!=key{
+  slot=(slot+1)&262143
+ }
+ return slot
+}
+fn register(keys:*i64,ans:*i64,freq:*i64,key:i64,value:i64)->i64{
+ let s:i64=place(keys,key)
+ if keys[s]==0{
+  keys[s]=key
+  ans[s]=value
+ }
+ if ans[s]!=value{ans[s]=-1}
+ freq[s]+=1
+ return 0
+}
+// Train-only distillation. Out contains the 256 coarse choices and six-byte rules.
+export fn service(w:*u8)->i64{
+ let n:i64=98304
+ let raw:*u8=w+128
+ if readexact(raw,n)==0{return 3}
+ if readexact(w+300000,4456448)==0{return 5}
+ if readexact(w+5000000,4456448)==0{return 6}
+ if readexact(w+10000000,4456448)==0{return 7}
+ let p:*i32=w+300000
+ let q:*i32=w+5000000
+ let r:*i32=w+10000000
+ let keys:*i64=w+15000000
+ let ans:*i64=w+18000000
+ let freq:*i64=w+21000000
+ let out:*u8=w+24000000
+ let mut i:i64=0
+ while i<256{
+  out[i]=argmax(p,i) as u8
+  i+=1
+ }
+ let mut h:i64=0
+ i=0
+ while i<n{
+  if i>=4{register(keys,ans,freq,h&4294967295,raw[i])}
+  if i>=5{register(keys,ans,freq,h,raw[i])}
+  h=((h<<8)|raw[i])&1099511627775
+  i+=1
+ }
+ let mut size:i64=256
+ i=0
+ while i<262144{
+  h=keys[i]
+  if h>4294967295 && freq[i]>=32 && ans[i]>=0{
+   let next:i64=ans[i]
+   let t:i64=place(keys,h&4294967295)
+   if keys[t]==(h&4294967295) && ans[t]==next && next!=out[h&255]{
+    if argmax(p,bucket(h,42))==next && argmax(q,bucket(h,137))==next && argmax(r,bucket(h,256))==next{
+     let mut j:i64=0
+     while j<5{
+      out[size+j]=(h>>(j*8)) as u8
+      j+=1
+     }
+     out[size+5]=next as u8
+     size+=6
+    }
+   }
+  }
+  i+=1
+ }
+ return sendbuf(out,size)
+}

@@ -1,0 +1,12 @@
+*.pt
+*.miwi
+*.bin
+*.f32
+*.rgb
+*.mov
+*.wav
+*.jpg
+*.png
+__pycache__/
+*.7z
+outputs/

@@ -1,0 +1,136 @@
+// Actor-relative change, transfer type, narrative order and requested endpoint.
+// All six binary decisions come from the byte stream. Targets are used only by teachworld.
+@ptx(sm_75)
+fn worldfeatures(raw: u64, state: u64, ids: u64, seed: i64, count: i64) -> void {
+ let t=block()*256+lane();if t<count {
+ let k=t%360;let head=t/360%6;let row=t/2160;let j=k/3;let span=2+k%3;
+ let a=integer(get(state,row*8+3));let b=integer(get(state,row*8+4));let c=integer(get(state,row*8+5));
+ let start=0;let stop=120;let point=a;
+ if head<4 {start=a+1;point=b;stop=b+1;if head%2==1 {start=b+1;point=c;stop=c+1;}}
+ if head==4 {start=a+1;stop=c;point=b;}
+ let id=0;let valid=1;
+ if j<start {valid=0;}if j+span>stop {valid=0;}
+ if head==5 {if j>a {if j<c {valid=0;}}}
+ if valid==1 {
+ let h=seed*311+span*79;if j>point {h=h+757;}
+ let u=0;while u<span {
+ let x=byte(raw,row*120+j+u);if x>=65 {if x<=90 {x=x+32;}}
+ if x>=48 {if x<=57 {x=35;}}
+ h=(h*257+x)&16777215;u=u+1;}
+ let channel=head/2;if head==5 {channel=3;}
+ h=(h^(h/8192))*419;
+ id=channel*65536+1+((h^(h/65536))&65535);}
+ store(ids,t,real(id));
+ }
+}
+@ptx(sm_75)
+fn readworld(ids: u64, weights: u64, probs: u64, count: i64) -> void {
+ let t=block()*256+lane();if t<count {
+ let k=0;let dot=0.0;while k<360 {let f=integer(get(ids,t*360+k));if f>0 {dot=dot+get(weights,f);}k=k+1;}
+ store(probs,t,sig(dot));}
+}
+@ptx(sm_75)
+fn teachworld(ids: u64, probs: u64, roles: u64, transfers: u64, grad: u64, count: i64) -> void {
+ let t=block()*256+lane();if t<count {
+ let f=integer(get(ids,t));if f>0 {
+ let row=t/2160;let h=t/360%6;let r=row*7;let order=byte(roles,r+5);
+ let e=(h%2)^order;
+ let y=byte(roles,r+3+e)^byte(roles,r+1+e)^byte(roles,r);
+ if h>=2 {y=byte(transfers,row*2+e);}
+ if h==4 {y=order;}if h==5 {y=byte(roles,r+6);}
+ atom(grad,f,get(probs,t/360)-real(y));
+ }}
+}
+// Two named accounts. Resolve the action subject before applying polarity.
+// Name identity uses matching full capitalization-sensitive byte sequences.
+@ptx(sm_75)
+fn accounts(raw: u64, state: u64, tags: u64, probs: u64, plans: u64, diary: u64, count: i64) -> void {
+ let t=block()*256+lane();if t<count {
+ let a=integer(get(state,t*8+3));let b=integer(get(state,t*8+4));let c=integer(get(state,t*8+5));
+ let r=t*120;let d=t*16;let j=0;let left=-1;let right=-1;let alien=0;
+ let q=-1;let who=-1;let x=-1;let y=-1;let k1=-1;let k2=-1;let verb1=-1;let verb2=-1;
+ let tm=-1;let dir=-1;let tail=-1;let err=0;let mentions=0;
+ let mx=0;let my=0;let n1=0;let n2=0;let last=-1;
+ while j<120 {
+ let z=integer(get(tags,r+j));let ch=byte(raw,r+j);let start=1;
+ if j>0 {if byte(raw,r+j-1)>=65 {start=0;if byte(raw,r+j-1)==191 {start=1;}}}
+ if z==7 {err=1;}
+ if z==9 {if ch==100 {if j<119 {if byte(raw,r+j+1)==97 {if last>=0 {if j<b {z=2;}if j>b {if n2==0 {z=2;}}}}}}}
+ if j<a {if z==3 {dir=0;}if z==4 {dir=1;}if z==5 {dir=0;}if z==6 {dir=1;}}
+ if j>c {if z==3 {tail=1;}if z==4 {tail=0;}if z==5 {tail=1;}if z==6 {tail=0;}}
+ if j>a {if j<c {
+ if z>=3 {if z<=6 {
+ let early=1;if z==4 {early=0;}if z==6 {early=0;}
+ if j<b {tm=1-early;}if j>b {tm=early;}
+ last=-1;
+ }}
+ if ch==46 {last=-1;}if ch==59 {last=-1;}
+ if z>=1 {if z<=2 {
+ if j<b {verb1=z-1;x=last;n1=n1+1;}
+ if j>b {verb2=z-1;y=last;n2=n2+1;}
+ }}
+ }}
+ if ch>=65 {if ch<=90 {if start==1 {if z==0 {
+ let length=0;let ok=1;
+ while ok==1 {if j+length>=120 {ok=0;}if ok==1 {let sym=byte(raw,r+j+length);if sym<65 {ok=0;}if ok==1 {length=length+1;}}}
+ if length>=2 {
+ if left<0 {left=j;}
+ let which=-1;let side=0;
+ while side<2 {
+ let pos=left;if side==1 {pos=right;if pos<0 {if which<0 {right=j;pos=j;}}}
+ if pos>=0 {
+ let same=1;let u=0;while u<length {if pos+u>=120 {same=0;}if same==1 {if byte(raw,r+pos+u)!=byte(raw,r+j+u) {same=0;}}u=u+1;}
+ if pos+length<120 {if byte(raw,r+pos+length)>=65 {same=0;}}
+ if same==1 {which=side;}
+ }
+ side=side+1;}
+ if which<0 {alien=1;}
+ if which>=0 {
+ mentions=mentions+1;last=which;
+ if j<a {q=which;}
+ if j>a {if j<b {k1=which;}}
+ if j>b {if j<c {k2=which;}}
+ if j>c {who=which;}
+ if j>a {if j<b {mx=mx+1;}}
+ if j>b {if j<c {my=my+1;}}
+ }
+ }
+ }}}}
+ if j==a {last=-1;}if j==b {last=-1;}
+ j=j+1;}
+ if x<0 {x=k1;}if y<0 {y=k2;}
+ if q<0 {q=who;err=1;}if q<0 {q=0;}
+ if x<0 {x=q;err=1;}if y<0 {y=q;err=1;}
+ if right<0 {err=1;}if mentions<4 {err=1;}if alien==1 {err=1;}
+ if get(state,t*8+6)!=3.0 {err=1;}
+ if n1>1 {err=1;}if n2>1 {err=1;}
+ if tail>=0 {if dir>=0 {if dir!=tail {err=1;}}dir=tail;}
+ let idx=t*6;let m=0;let code=0;
+ while m<6 {
+ let p=get(probs,idx+m);let bit=0;if p>=0.5 {bit=1;}
+ let certain=0;if p>0.995 {certain=1;}if p<0.005 {certain=1;}
+ if m==0 {if verb1<0 {verb1=bit;if certain==0 {err=1;}}}
+ if m==1 {if verb2<0 {verb2=bit;if certain==0 {err=1;}}}
+ if m==4 {if tm<0 {tm=bit;}}
+ if m==5 {if dir<0 {dir=bit;if certain==0 {err=1;}}}
+ code=code*2+bit;m=m+1;}
+ let f=verb1^x^q;let g=verb2^y^q;
+ let path=(f^dir)+2*(g^dir);
+ let actor=x;let other=y;let minus=f;let second=g;
+ if tm==1 {actor=y;other=x;minus=g;second=f;}
+ let a0=integer(get(state,t*8));let n=integer(get(state,t*8+1));let v=integer(get(state,t*8+2));
+ let h=a0+(1-2*(path&1))*n;let output=h+(1-2*(path/2))*v;
+ let open=a0;if dir==1 {open=output;}
+ let first=n;let next=v;if tm==1 {first=v;next=n;}
+ let mid=open+(1-2*minus)*first;let finish=mid+(1-2*second)*next;
+ if mid<0 {err=1;}if h<0 {err=1;}if output<0 {err=1;}if output>9 {err=1;}
+ if dir==1 {if finish!=a0 {err=1;}}if dir==0 {if finish!=output {err=1;}}
+ store(plans,t*2,real(1-err));store(plans,t*2+1,real(path));
+ store(diary,d,real(q));store(diary,d+1,real(actor));store(diary,d+2,real(other));
+ store(diary,d+3,real(minus));store(diary,d+4,real(second));store(diary,d+5,real(tm));store(diary,d+6,real(dir));
+ store(diary,d+7,real(open));store(diary,d+8,real(mid));store(diary,d+9,real(finish));
+ store(diary,d+10,real(output));store(diary,d+11,real(err));store(diary,d+12,real(path));
+ store(diary,d+13,real(code));store(diary,d+14,real(mentions));store(diary,d+15,real(alien));
+ }
+}
+

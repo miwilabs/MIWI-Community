@@ -1,0 +1,9 @@
+Fin & Ada & Roy
+Fin starts with 15.
+2. Roy received 1 from Ada.
+1. Fin gave 2 to Ada.
+4. Fin paid 1 to Roy.
+3. Roy sent 3 to Fin.
+6. Ada gave 1 to Fin.
+5. Ada got 2 from Roy.
+Fin at the end?

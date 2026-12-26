@@ -1,0 +1,146 @@
+{
+  "Backprop/Engine/miwi_404m_stage2.pt": {
+    "bytes": 809340009,
+    "sha256": "f5f50aede96f71b0a4018c2e617759d329f119aaf2f4bd464de4c02bdc3d75fc"
+  },
+  "Cinema/Audio/gesture-137.miwi": {
+    "bytes": 6144,
+    "sha256": "85b87b634fa12d16f4c69567f072ad372a2f126ef623371da562328cb7147139"
+  },
+  "Cinema/Audio/gesture-256.miwi": {
+    "bytes": 6144,
+    "sha256": "8bfb64652f2f470cbb679636d3e73f9822309e7f38f7677c778d77ee908f0c16"
+  },
+  "Cinema/Audio/gesture-42.miwi": {
+    "bytes": 6144,
+    "sha256": "7a3532157c368024857d3297d57e2fdfb6a86ece14a2332bed56b046c6522998"
+  },
+  "Cinema/Audio/gesture.miwi": {
+    "bytes": 6144,
+    "sha256": "f6ec7d29a362fbcd19398dd90eed3a12d7e9be8e619b8006db81d4a77f241311"
+  },
+  "Cinema/Results/T4-137.miwi": {
+    "bytes": 640,
+    "sha256": "23295a6c0e62b8c13128a1a3fd8475ea5b06e4a518c41b9e64cf4d5e0ea218ea"
+  },
+  "Cinema/Results/T4-256.miwi": {
+    "bytes": 640,
+    "sha256": "0e5cca552573fe81d6cc1f48c6e79029e3bebbd1c104e0086ee6475f9e4bd969"
+  },
+  "Cinema/Results/T4-42.miwi": {
+    "bytes": 640,
+    "sha256": "fb00d30732e0b7991272598f141927393f0612117b23992e2d58d58e4849c2c7"
+  },
+  "Cinema/Visual/detail-137.miwi": {
+    "bytes": 160,
+    "sha256": "2418681a03a14e851f76a22cdb45575fe70829155d750be0b3d1396867f20e22"
+  },
+  "Cinema/Visual/detail-256.miwi": {
+    "bytes": 160,
+    "sha256": "96c5a0d78dc5266bcd61785840fd7a9290f39f02ea0de12b5928fc8bf0f42224"
+  },
+  "Cinema/Visual/detail-42.miwi": {
+    "bytes": 160,
+    "sha256": "acf849e1f21ef4af13827e9c568d6e0681e7559e8d5d608c1416f76d72272336"
+  },
+  "Direction/Results/Direction-137-1.miwi": {
+    "bytes": 2621564,
+    "sha256": "40a64107b686313a79e805034f8cf39521da708227d7383bb3618ac592effead"
+  },
+  "Direction/Results/Direction-256-1.miwi": {
+    "bytes": 2621564,
+    "sha256": "a4ca14f6f62a0ead46d615809190f88a956980b03248f1596ec9bcbb48f279fd"
+  },
+  "Direction/Results/Direction-42-1.miwi": {
+    "bytes": 2621564,
+    "sha256": "73332edd0a35efb530c2698d7e308cc56827ef3ec6c46bbdb01a7bcb2afed61a"
+  },
+  "Identity/Final/relations.bin": {
+    "bytes": 524288,
+    "sha256": "80deb9e0fe3d9760fa3b0e9ba24a474e21777585bfb5ebc218c1f7e0a32d8825"
+  },
+  "Identity/Results/Identity-137.miwi": {
+    "bytes": 786488,
+    "sha256": "a205f2e81caf679bdc77f64a4532da0c0e7ffd5b7b9f42d9f35bf4814f5a4817"
+  },
+  "Identity/Results/Identity-256.miwi": {
+    "bytes": 786488,
+    "sha256": "6cd3c03864282cef20b8f63ba8d70dbee619b34037d41130d56d58f830f7d0e4"
+  },
+  "Identity/Results/Identity-42.miwi": {
+    "bytes": 786488,
+    "sha256": "70efedf587746d5f983eaff9a9b387bfab958cdfc5d5640a2ba7b2dcd966d375"
+  },
+  "Meaning/Results/Meaning-137.miwi": {
+    "bytes": 2621564,
+    "sha256": "b3cc1d3ab5db339646ce4969fc95ebaec369c2941147106fabea7edeafb4981c"
+  },
+  "Meaning/Results/Meaning-256.miwi": {
+    "bytes": 2621564,
+    "sha256": "e55586fd8671ec7390cedecdb867d55a3cbf19b87469a3b541186b2072caeb7f"
+  },
+  "Meaning/Results/Meaning-42.miwi": {
+    "bytes": 2621564,
+    "sha256": "04b3fbb22d0d9ef0f32e15e1e46eca6028350828400a5c6adb65228ab94c9a37"
+  },
+  "Native/Ascension-137.miwi": {
+    "bytes": 4456472,
+    "sha256": "99ac07041f330ff196590bebc0ddd394596cfc81f117e3bb734d4882ccbc6ba3"
+  },
+  "Native/Ascension-256.miwi": {
+    "bytes": 4456472,
+    "sha256": "e16223f74468fc63d860d5f0c4924f85febb30179abc8722b0b89aabb3b73cdd"
+  },
+  "Native/Ascension-42.miwi": {
+    "bytes": 4456472,
+    "sha256": "fb6622b77068985ffd2d9d7175af48fd10b327ca69c4a698ddac687bca70e50c"
+  },
+  "Reasoning/Results/Reason-137-0.miwi": {
+    "bytes": 2097268,
+    "sha256": "3a4c5118926527bcf8ac5502cd1125a7679cfa5cdcfc287ca2d009471f9622d7"
+  },
+  "Reasoning/Results/Reason-137-1.miwi": {
+    "bytes": 2097268,
+    "sha256": "ad1de69288571504c5dc20a79a90b7eaec1b94783222067943824acb8f9ceabf"
+  },
+  "Reasoning/Results/Reason-256-0.miwi": {
+    "bytes": 2097268,
+    "sha256": "b3faf3b87ca0c7013d52ffd4fca865c002821d96d0080de27ddf27b138e95e89"
+  },
+  "Reasoning/Results/Reason-256-1.miwi": {
+    "bytes": 2097268,
+    "sha256": "7f0f43b050a7777c975e465a39dc7103653cb52b21f48078d793f1431a13b36d"
+  },
+  "Reasoning/Results/Reason-42-0.miwi": {
+    "bytes": 2097268,
+    "sha256": "db6755a1965218e696842b42bb3eba6582ec4f5c07861f3ca2873b7fb6a014f3"
+  },
+  "Reasoning/Results/Reason-42-1.miwi": {
+    "bytes": 2097268,
+    "sha256": "7dd55dcdc1d2ae19820a42a327adb6a884327aacdff2bae147e2dc11e8ecb056"
+  },
+  "ReplayProof/Results/Proof-137.miwi": {
+    "bytes": 2621564,
+    "sha256": "e4dc13600dc55bd2569d098dcfc53a181f456eeaf6fecf7c4ce5e2528d276487"
+  },
+  "ReplayProof/Results/Proof-256.miwi": {
+    "bytes": 2621564,
+    "sha256": "6c31489a73b07e67aaae6e5ca5e862d3338959c03d5fd125a8a4b25c27747616"
+  },
+  "ReplayProof/Results/Proof-42.miwi": {
+    "bytes": 2621564,
+    "sha256": "c72d1ce3cfd5e5e7337db34cc79a75a9a77c79fd6d0c875fb9f383d9474f0948"
+  },
+  "World/Results/World-137.miwi": {
+    "bytes": 1048632,
+    "sha256": "41f7799fb0a7b9a0a5e3f6a3c87810aed8b60237500e28925863f6df4aaeefa8"
+  },
+  "World/Results/World-256.miwi": {
+    "bytes": 1048632,
+    "sha256": "89678e11940e7fab5431aeae41ff70702539e6fa9729052df92817e2c3ef93bc"
+  },
+  "World/Results/World-42.miwi": {
+    "bytes": 1048632,
+    "sha256": "3df740b1be19fead81e303c57d9409aef72b3814687d3ad3690140f0435d2de9"
+  }
+}

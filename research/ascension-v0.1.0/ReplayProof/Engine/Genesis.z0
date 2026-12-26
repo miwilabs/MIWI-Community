@@ -1,0 +1,360 @@
+// Ascension. A two-transition neural residual for ordered signed arithmetic.
+// 120 raw bytes per prompt. Fit labels have independent storage. No vocabulary.
+// Outputs use the original raw numeric order. Reject multi-digit inputs.
+@ptx(sm_75)
+fn observe(raw: u64, state: u64, count: i64) -> void {
+let t=block()*256+lane(); if t<count {
+let p=t*120; let j=0; let n=0;let last=-2;
+while j<120 {
+ let a=byte(raw,p+j);
+ if a>=48 {if a<=57 {
+ if last+1==j {n=5;}
+ if n<3 {store(state,t*8+n,real(a-48));store(state,t*8+3+n,real(j));}
+ n=n+1;last=j;
+ }}
+ j=j+1;}
+ store(state,t*8+6,real(n));
+}
+}
+@ptx(sm_75)
+fn features(raw: u64, state: u64, feat: u64, seed: i64, count: i64) -> void {
+let t=block()*256+lane(); if t<count {
+let edge=t/192;let row=edge/2;let step=edge%2;
+let col=t%192;let pos=integer(get(state,row*8+4+step));
+let from=integer(get(state,row*8+3+step));let end=120;
+if step==0 {if get(state,row*8+6)>2.0 {end=integer(get(state,row*8+5));}}
+let j=pos+col/4-24;let size=2+col%4;let id=0;
+if j>from { if j+size<=end {
+let h=seed*317+size*937;
+if j>pos {h=h+43141;}
+let u=0;while u<size {
+ let a=byte(raw,row*120+j+u);
+ if a>=65 {if a<=90 {a=a+32;}}
+ if a>=48 {if a<=57 {a=35;}}
+ h=(h*257+a)&16777215;u=u+1;
+}
+h=(h^(h/8192))*421;
+id=1+((h^(h/65536))&65535);
+}}
+store(feat,t,real(id));
+}
+}
+@ptx(sm_75)
+fn initweight(w: u64, seed: i64, count: i64) -> void {
+let t=block()*256+lane(); if t<count {
+let code=(t*1103515245+seed*314159)&2147483647;
+let r=real((code^(code/65536))&65535)/65536.0-0.5;
+let z=r*0.05;
+if t>=524304 {z=0.0;} if t>=524296 {if t<524304 {z=0.6+0.1*r;if (t&1)>0 {z=-z;}}}
+store(w,t,z);
+}
+}
+@ptx(sm_75)
+fn hidden(feat: u64, w: u64, act: u64, count: i64) -> void {
+let t=block()*256+lane(); if t<count {
+let e=t/8;let u=t%8;let a=0.0;let i=0;let norm=0.0;
+while i<192 {let f=integer(get(feat,e*192+i));if f>0 {
+ let scale=1.0;if i<48 {scale=0.5;}if i>147 {scale=0.5;}
+ a=a+get(w,f*8+u)*scale;norm=norm+scale*scale;}i=i+1;}
+let inv=1.0/sqrt(1.0+norm);
+store(act,e*10+u,2.0*sig(2.0*a*inv)-1.0);
+if u==0 {store(act,e*10+8,inv);}
+}
+}
+@ptx(sm_75)
+fn predictops(state: u64, act: u64, w: u64, logits: u64, count: i64) -> void {
+let t=block()*256+lane(); if t<count {
+let prev=0.0;let step=0;while step<2 {
+ let e=t*2+step;let u=0;let a=prev*0.125;
+ while u<8 {a=fma(get(act,e*10+u),get(w,524296+u),a);u=u+1;}
+ let y=sig(a);store(logits,e,y);prev=2.0*y-1.0;
+ step=step+1;}
+}
+}
+@ptx(sm_75)
+fn reverse(labels: u64, act: u64, w: u64, logits: u64, grad: u64, dact: u64, flag: u64, align: i64, count: i64) -> void {
+let t=block()*256+lane(); if t<count {
+let l=t*8;let two=1;if byte(labels,l+4)==2 {two=0;}
+let y0=get(logits,t*2);let y1=get(logits,t*2+1);
+let a=real(byte(labels,l));let b=real(byte(labels,l+2));let c=real(byte(labels,l+5));
+let direction=1.0-2.0*real(byte(flag,t));let mid=a+direction*(1.0-2.0*y0)*b;let fin=mid+direction*(1.0-2.0*y1)*c;
+let err=fin-real(byte(labels,l+6));let inter=mid-real(byte(labels,l+3));
+let invmid=real(byte(labels,l+6))-direction*(1.0-2.0*y1)*c;let invfirst=invmid-direction*(1.0-2.0*y0)*b;let backward=invmid-real(byte(labels,l+3));let origin=invfirst-a;let carry=0.0;let s=two;
+while s>=0 {
+ let e=t*2+s;let y=get(logits,e);let target=real(byte(labels,l+1+3*s));
+ let aux=-0.02*c*err+0.02*c*(backward+origin);
+ if s==0 {aux=-0.02*b*(err+inter)+0.02*b*origin;}
+ let g=y-target+y*(1.0-y)*(direction*aux+carry);
+ carry=g*0.25;
+ let u=0;
+ while u<8 {
+  let z=get(act,e*10+u);let mean=0.0;
+  if align>0 {let j=0;while j<6 {mean=mean+get(act,((t/6*6+j)*2+s)*10+u)/6.0;j=j+1;}}
+  let back=get(w,524296+u)*g;
+  if align>0 {back=back+0.12*(z-mean);}
+  store(dact,e*8+u,(1.0-z*z)*back*get(act,e*10+8));
+  atom(grad,524296+u,g*z);u=u+1;}
+ s=s-1;}
+}
+}
+@ptx(sm_75)
+fn scatter(feat: u64, grad: u64, dact: u64, count: i64) -> void {
+let t=block()*256+lane(); if t<count {
+let idx=integer(get(feat,t));if idx>0 {
+let scale=1.0;if t%192<48 {scale=0.5;}if t%192>147 {scale=0.5;}
+let u=0;while u<8 {atom(grad,idx*8+u,scale*get(dact,t/192*8+u));u=u+1;}}
+}
+}
+@ptx(sm_75)
+fn optimizer(w: u64, grad: u64, m: u64, v: u64, lr: i64, count: i64) -> void {
+let t=block()*256+lane(); if t<count {
+let g=get(grad,t)/384.0;
+let mu=0.9*get(m,t)+0.1*g;let vv=0.99*get(v,t)+0.01*g*g;
+store(m,t,mu);store(v,t,vv);
+let alpha=real(lr)*0.000001;
+if t>=524296 {alpha=alpha*0.3;} if t>=524304 {alpha=alpha*2.0;}
+acc(w,t,-alpha*mu/(sqrt(vv)+0.000001));
+}
+}
+@ptx(sm_75)
+fn solve(state: u64, logits: u64, prior: u64, result: u64, count: i64) -> void {
+let t=block()*256+lane(); if t<count {
+let p=t*8;let n=integer(get(state,p+6));let ans=integer(get(prior,t));
+let a=integer(get(state,p));let b=integer(get(state,p+1));let c=integer(get(state,p+2));
+let z=get(logits,t*2);let y=get(logits,t*2+1);
+let depth=0;let winner=ans;let best=-1.0;let safe=0;let middle=a;let winnerpath=0;let branches=0;
+if n>=2 {if n<=3 {
+ let frontier=2;if n==3 {frontier=4;}
+ depth=n-1;
+ // Conditional recurrence. Re-evaluate transition two under both first-step states
+ // when either sign is uncertain or the initial greedy path violates the digit range.
+ let tentative=a+b;if z>0.5 {tentative=a-b;}
+ let revisit=0;
+ if n==3 {
+  let delta=c;if y>0.5 {delta=-c;}
+  tentative=tentative+delta;
+  if tentative<0 {revisit=1;}if tentative>9 {revisit=1;}
+  if z*(1.0-z)>0.09 {revisit=1;} if y*(1.0-y)>0.09 {revisit=1;}
+ }
+ if revisit==1 {depth=depth+1;}
+ let path=0;while path<frontier {
+  let score=1.0;let value=a;let step=0;let part=a;
+  while step<n-1 {
+   let prob=z;let operand=b;let minus=path&1;
+   if step==1 {prob=y;operand=c;minus=path/2;
+    if revisit==1 {
+     let sign=real(path&1);
+     let adjusted=exp(0.25*(sign-z))*y;
+     prob=adjusted/(1.0-y+adjusted);
+    }}
+   if minus==1 {value=value-operand;score=score*prob;}
+   if minus==0 {value=value+operand;score=score*(1.0-prob);}
+   if step==0 {part=value;}
+   step=step+1;
+  }
+  if value>=0 {if value<10 {
+   if value==ans {safe=1;}
+   if score>best {winner=value;best=score;middle=part;winnerpath=path;}
+   branches=branches+1;
+  }}
+  path=path+1;
+ }
+}}
+let final=winner;
+if safe==1 {final=ans;}
+store(result,p,real(final));store(result,p+1,real(winner));store(result,p+2,real(middle));store(result,p+3,real(winnerpath));store(result,p+4,real(depth));store(result,p+5,real(safe));store(result,p+6,best);store(result,p+7,real(branches));
+}
+}
+
+// Direction learns which state is unknown from the full byte sequence.
+// Emphasize the question boundary, retain shared features across positions.
+@ptx(sm_75)
+fn scope(raw: u64, feature: u64, seed: i64, count: i64) -> void {
+ let t=block()*256+lane();if t<count {
+ let row=t/480;let j=(t%480)/4;let size=3+t%4;let id=0;
+ if j+size<=120 {
+ let k=0;let hash=seed*241+size*773;let valid=0;
+ while k<size {
+ let a=byte(raw,row*120+j+k);
+ if a>=65 {if a<=90 {a=a+32;}}
+ if a>=48 {if a<=57 {a=35;}}
+ if a>32 {valid=1;}
+ hash=(hash*257+a)&16777215;k=k+1;
+ }
+ if valid==1 {
+ hash=(hash^(hash/8192))*439;
+ id=524304+((hash^(hash/65536))&131071);
+ }}
+ store(feature,t,real(id));
+ }
+}
+@ptx(sm_75)
+fn locate(feature: u64, w: u64, out: u64, count: i64) -> void {
+ let t=block()*256+lane();if t<count {
+ let j=0;let z=0.0;
+ while j<480 {
+ let id=integer(get(feature,t*480+j));
+ if id>0 {let scale=0.4;if j>=364 {scale=1.0;}
+ z=z+scale*get(w,id);}
+ j=j+1;}
+ store(out,t,sig(z));
+ }
+}
+@ptx(sm_75)
+fn teach(feature: u64, out: u64, label: u64, grad: u64, count: i64) -> void {
+ let t=block()*256+lane();if t<count {
+ let row=t/480;let id=integer(get(feature,t));
+ if id>0 {let scale=0.4;if t%480>=364 {scale=1.0;}
+ atom(grad,id,scale*(get(out,row)-real(byte(label,row))));}
+ }
+}
+// Inverse queries solve the two state transitions in reverse. Training data
+// provides operations in traversal order. Both local signs reverse jointly.
+@ptx(sm_75)
+fn inverse(out: u64, logits: u64, count: i64) -> void {
+ let t=block()*256+lane();if t<count {
+ let r=get(out,t/2);let q=get(logits,t);
+ store(logits,t,(1.0-r)*q+r*(1.0-q));
+ }
+}
+
+// A repeated byte span can bind a known entity to either role in a comparison.
+// Learn a coefficient for early vs late occurrence. No stored name list.
+@ptx(sm_75)
+fn bindrole(raw: u64, state: u64, feat: u64, count: i64) -> void {
+ let t=block()*256+lane();if t<count {
+ let base=t*120;let a=integer(get(state,t*8+3));
+ let j=a+1;let start=120;let stop=120;
+ while j<120 {
+  let x=byte(raw,base+j);
+  if x==46 {if start<120 {if stop==120 {stop=j;}} if start==120 {start=j+2;}}
+  j=j+1;}
+ let i=0;let role=0;
+ while i<a {
+  let upper=byte(raw,base+i);
+  if upper>=65 {if upper<=90 {
+   let m=i+1;let cont=1;
+   while m<a {
+    if cont==1 {let ch=byte(raw,base+m);if ch<97 {cont=0;}if ch>122 {cont=0;}}
+    if cont==1 {m=m+1;} if cont==0 {let len=m-i;
+     if len>=2 {if len<=9 {
+      let pos=start;
+      while pos+len<=stop {
+       let k=0;let eq=1;
+       while k<len {if byte(raw,base+i+k)!=byte(raw,base+pos+k) {eq=0;}k=k+1;}
+       if eq==1 {role=1;if pos==start {role=2;}}
+       pos=pos+1;}
+     }}
+     m=a;}
+   }
+  }} i=i+1;}
+ if role>0 {let u=0;while u<20 {store(feat,t*480+u,real(655375+role));u=u+1;}}
+ }
+}
+
+
+
+// One thread per byte. Full byte comparisons prevent collisions.
+@ptx(sm_75)
+fn lex(raw: u64, dict: u64, tags: u64, entries: i64, count: i64) -> void {
+ let t=block()*256+lane();if t<count {
+ let j=t%120;let ok=1;let tag=0;
+ let ch=byte(raw,t);if ch<65 {ok=0;}
+ if j>0 {if byte(raw,t-1)>=65 {ok=0;}}
+ if ok==1 {
+  let i=0;while i<entries {
+   let n=byte(dict,i*32+1);
+   if j+n<=120 {
+    let same=1;
+    if j+n<120 {if byte(raw,t+n)>=65 {same=0;}}
+    let k=0;while k<n {
+     if same==1 {
+      let x=byte(raw,t+k);if x>=65 {if x<=90 {x=x+32;}}
+      if x!=byte(dict,i*32+2+k) {same=0;}
+     }
+     k=k+1;}
+    if same==1 {tag=byte(dict,i*32);}
+   } i=i+1;}
+ }
+ store(tags,t,real(tag));
+ }
+}
+// Match literal polarity in mention order. Refuse incomplete or conflicting evidence.
+@ptx(sm_75)
+fn witness(state: u64, tags: u64, claim: u64, plain: u64, features: u64, count: i64) -> void {
+ let t=block()*256+lane();if t<count {
+ let p=t*8;let n=integer(get(state,p+6));let a=integer(get(state,p+3));
+ let b=integer(get(state,p+4));let c=integer(get(state,p+5));
+ let last=b;if n==3 {last=c;}
+ let relatives=0;let j=0;let k=0;let word=0;let rev=0;let ok=1;
+ while j<120 {
+  let tag=integer(get(tags,t*120+j));
+  if tag==5 {ok=0;} if j>a {if tag>=6 {relatives=relatives+1;tag=tag-5;}}
+  if j>a {if tag>=1 {if tag<=2 {
+   if k==0 {word=tag-1;}
+   if k==1 {word=word+2*(tag-1);}
+   k=k+1;
+  }}}
+  if j>last {if tag>=3 {if tag<=4 {
+   if rev>0 {if tag!=rev {ok=0;}}
+   rev=tag;
+  }}}
+  j=j+1;
+ }
+ if relatives>0 {if relatives!=k {ok=0;} if rev!=0 {ok=0;} let role=integer(get(features,t*480)); if role==655376 {rev=4;} if role==655377 {rev=3;}} if rev==0 {ok=0;}if k!=n-1 {ok=0;}
+ let predicted=0;if get(plain,t*2)>0.5 {predicted=1;}if n==3 {if get(plain,t*2+1)>0.5 {predicted=predicted+2;}} if word!=predicted {ok=0;}
+ if rev==3 {if n==2 {word=1-word;}if n==3 {word=3-word;}}
+ store(claim,t*2,real(ok));store(claim,t*2+1,real(word));
+ }
+}
+// Search all paths for a witness of the returned digit. Retain the original
+// decision when language evidence is absent, flag uncertainty separately.
+@ptx(sm_75)
+fn selecttrace(state: u64, claim: u64, parent: u64, child: u64, trace: u64, count: i64) -> void {
+ let t=block()*256+lane();if t<count {
+ let p=t*8;let n=integer(get(state,p+6));let a=integer(get(state,p));
+ let b=integer(get(state,p+1));let c=integer(get(state,p+2));
+ let old=integer(get(parent,p));let top=integer(get(child,p+3));let value=old;
+ let lim=2;if n==3 {lim=4;}
+ let ok=integer(get(claim,t*2));let target=integer(get(claim,t*2+1));
+ let i=0;let best=-1;let path=-1;let mid=-1;let used=0;
+ while i<lim {
+  let h=a+(1-2*(i&1))*b;let v=h+(1-2*(i/2))*c;
+  let rank=-1;
+  if v==old {rank=1;if i==top {rank=2;}}
+  if ok==1 {if i==target {if h>=0 {if v>=0 {if v<=9 {rank=3;}}}}}
+  if rank>best {path=i;best=rank;value=v;mid=h;}
+  i=i+1;
+ }
+ if best==3 {used=1;}
+ store(trace,p,real(value));store(trace,p+1,real(mid));store(trace,p+2,real(path));
+ store(trace,p+3,real(used));store(trace,p+4,real(top));store(trace,p+5,real(old));
+ }
+}
+// Independent raw-byte reader. Verify each edge from both endpoints.
+// Fault modes corrupt one field of the proposed trace without altering inputs.
+@ptx(sm_75)
+fn checktrace(raw: u64, trace: u64, verdict: u64, fault: i64, count: i64) -> void {
+ let t=block()*256+lane();if t<count {
+ let a=0;let b=0;let c=0;let k=0;let j=0;let valid=1;let prev=-2;
+ while j<120 {let x=byte(raw,t*120+j);
+ if x>=48 {if x<=57 {
+  if j==prev+1 {valid=0;}
+  if k==0 {a=x-48;}if k==1 {b=x-48;}if k==2 {c=x-48;}
+  prev=j;k=k+1;
+ }} j=j+1;}
+ let p=t*8;let y=integer(get(trace,p));let h=integer(get(trace,p+1));let path=integer(get(trace,p+2));
+ if fault==1 {h=h+1;}if fault==2 {y=y+1;}if fault==3 {path=path^1;}
+ if k<2 {valid=0;}if k>3 {valid=0;}if path<0 {valid=0;}if path>=4 {valid=0;}
+ if k==2 {if path>=2 {valid=0;}}
+ if y<0 {valid=0;}if y>9 {valid=0;}
+ let first=b;let second=c;
+ if (path&1)==1 {first=-b;}if path>=2 {second=-c;}
+ if a+first!=h {valid=0;}if h+second!=y {valid=0;}
+ if y-second!=h {valid=0;}if h-first!=a {valid=0;}
+ store(verdict,t,real(valid));
+ }
+}
+
+
+

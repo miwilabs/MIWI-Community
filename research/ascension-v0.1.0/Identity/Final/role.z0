@@ -1,0 +1,28 @@
+// Transfer relation evidence. Count a word only when it immediately
+// follows the amount and immediately precedes the other declared party.
+@ptx(sm_75)
+fn relation(raw: u64, fields: u64, mask: u64, labels: u64, stats: u64, probs: u64, train: i64, count: i64) -> void {
+ let t=block()*256+lane();if t<count {
+ let slot=t%12;
+ if slot>=2 {if slot<10 {if get(fields,t*8+5)==2.0 {
+ let b=t*128;let j=0;let n=0;let digit=0;let start=0;
+ while j<128 {
+ let a=byte(raw,b+j);let d=0;if a>=48 {if a<=57 {d=1;}}
+ if d==1 {if digit==0 {n=n+1;}if n==2 {start=j+1;}}
+ digit=d;j=j+1;}
+ if start<128 {if byte(raw,b+start)==32 {start=start+1;}}
+ let cursor=start;let ok=1;let code=0;
+ while ok==1 {if cursor>=128 {ok=0;}if ok==1 {if get(mask,b+cursor)<0.5 {ok=0;}}
+ if ok==1 {code=(code*257+byte(raw,b+cursor))&65535;cursor=cursor+1;}}
+ if cursor>start {if cursor+1<128 {if byte(raw,b+cursor)==32 {
+ if byte(raw,b+cursor+1)>=65 {if get(mask,b+cursor+1)<0.5 {
+ if train==1 {let target=byte(labels,t);if target<2 {atom(stats,2*code+target,1.0);}}
+ if train==0 {
+ let sent=get(stats,2*code);let received=get(stats,2*code+1);
+ if sent>=24.0 {if received==0.0 {store(probs,t,0.0);}}
+ if received>=24.0 {if sent==0.0 {store(probs,t,1.0);}}
+ }
+ }}}}}
+ }}}
+ }
+}

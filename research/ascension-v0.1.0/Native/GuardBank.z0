@@ -1,0 +1,66 @@
+tier kernel
+cap net.none
+fn channel(buf:*u8,n:i64,write:i64) -> i64 native64{
+0x894848ec8348 6 0x54894830244c 6 0x244489443824 6 0xfffffff6b940 6 0xc12944 3 
+0 0
+0x548b48c18948 6 0x24448b443024 6 0x28244c8d4c38 6 0x00202444c748 6 0x44c748000000 6 0x000000002824 6 0x750040247c83 6 0x08 1
+1 0
+0x06eb 2
+2 0
+0x83482824448b 6 0xc348c4 3
+}
+fn readexact(a:*u8,n:i64) -> i64{
+let mut i:i64=0
+while i<n{
+let m:i64=channel(a+i,n-i,0)
+if m<=0{return 0}
+i+=m
+}
+return 1
+}
+fn sendbuf(a:*u8,n:i64)->i64{
+ let mut i:i64=0
+ while i<n{
+  let m:i64=channel(a+i,n-i,1)
+  if m<=0{return 1}
+  i+=m
+ }
+ return 0
+}
+// Read-only scoring of a frozen rule bank. No fitting code in this binary.
+export fn service(w:*u8)->i64{
+ if readexact(w,8)==0{return 1}
+ let args:*i32=w
+ let size:i64=args[0] as i64
+ let n:i64=args[1] as i64
+ if size<256 || size>30000 || (size-256)%6!=0 || n<4 || n>100000{return 2}
+ let out:*i64=w+16
+ let bank:*u8=w+128
+ let raw:*u8=w+32000
+ if readexact(bank,size)==0{return 3}
+ if readexact(raw,n)==0{return 4}
+ let mut i:i64=3
+ while i<n{
+  let target:i64=raw[i] as i64
+  let base:i64=bank[raw[i-1]] as i64
+  let mut guess:i64=base
+  if i>=5{
+   let mut k:i64=256
+   while k<size{
+    if bank[k]==raw[i-1] && bank[k+1]==raw[i-2] && bank[k+2]==raw[i-3] && bank[k+3]==raw[i-4] && bank[k+4]==raw[i-5]{
+     guess=bank[k+5] as i64
+    }
+    k+=6
+   }
+  }
+  if base==target{out[0]+=1}
+  if guess==target{out[1]+=1}
+  if guess!=base{
+   out[2]+=1
+   if guess==target{out[3]+=1}
+   if base==target{out[4]+=1}
+  }
+  i+=1
+ }
+ return sendbuf(w+16,40)
+}

@@ -1,0 +1,164 @@
+// Sky Tide | analytic layered 3D environment. Camera looks across a flat harbor.
+// A water ray uses the same world projection as its incident ray above the horizon.
+@ptx(sm_75)
+fn landscape(ctrl:u64,noise:u64,dst:u64,width:i64,height:i64,count:i64)->void {
+ let id=block()*256+lane();if id<count {
+ let t=get(ctrl,0);let ox=get(ctrl,1);let pan=get(ctrl,2);let horizon=get(ctrl,3);let lens=get(ctrl,4);let shot=integer(get(ctrl,5));
+ let sx=(real(id%width)+0.5)/real(width);let sy=(real(id/width)+0.5)/real(height);
+ let u=(sx-0.5)/lens+pan;let v=(horizon-sy)/lens;
+ let water=0;let d=0.0;let shimmer=0.0;
+ if v<0.0 {
+ water=1;v=-v;d=v;let wd=1.0/(v+0.013);
+ let wx=u*wd;let nt=t*1.4;
+ let dr=sin(1.31*wd+9.2*wx-nt)+0.48*sin(14.0*wd+5.8*wx+1.73*nt)+0.32*sin(28.0*wd+11.6*wx+nt*3.7);
+ let da=sin(18.3*wd+5.7*wx+nt*1.5)+0.45*sin(11.2*wd-5.6*wx+nt);
+ v=maxf(0.0002,v+dr*(0.003+d*0.08));u=u+da*(0.001+d*0.014);
+ shimmer=dr*da;
+ }
+ let sunx=0.183;let dx=u-sunx;let dy=v-0.236;let radial=sqrt(dx*dx+dy*dy*0.3164);
+ let sky=minf(1.0,v*1.12);let warm=exp(-4.3*radial);
+ let r=0.13+0.82*exp(-4.6*v)+0.64*warm;
+ let g=0.24+0.28*exp(-3.7*v)+0.45*warm;
+ let b=0.49+0.13*exp(-4.1*v)+0.048*warm;
+ // Project cloud deck at infinity and sample progressively finer wind fields.
+ let fy=8.0+1.2/(v+0.18);let fx=18.0+u*1.7/(v+0.25)+0.016*t;
+ let total=0.0;let amp=0.63;let j=0;let dif=0.0;let detail=0.0;
+ while j<8 {
+ let ix=integer(fx);let iy=integer(fy);let ex=fx-real(ix);let ey=fy-real(iy);
+ let a0=get(noise,(ix&255)+256*(iy&255));let a1=get(noise,((ix+1)&255)+256*(iy&255));
+ let a2=get(noise,(ix&255)+256*((iy+1)&255));let a3=get(noise,((ix+1)&255)+256*((iy+1)&255));
+ let kx=ex*ex*(3.0-2.0*ex);let ky=ey*ey*(3.0-2.0*ey);let va=a0+(a1-a0)*kx;let vb=a2+(a3-a2)*kx;
+ let n=va+ky*(vb-va);total=total+n*amp;dif=dif+(vb-va)*ey*(1.0-ey);detail=n;
+ let px=fx;fx=31.0+1.99*fx+0.58*fy;fy=93.0+1.99*fy-0.58*px;amp=amp*0.54;j=j+1;}
+ let density=sig(34.0*(total-0.661+0.062*sin(u*8.0+v*6.0)));
+ let edge=maxf(0.0,0.49+dif*0.42+0.16*sin(v*73.0+u*23.0));
+ let shine=maxf(0.0,1.0-density*0.95)*1.26+edge*0.11;
+ let sunlight=0.33+0.62*warm;
+ r=r*(1.0-density)+(0.115+0.66*sunlight*shine+0.28*warm+0.13*edge)*density;
+ g=g*(1.0-density)+(0.129+0.42*sunlight*shine+0.11*warm+0.09*edge)*density;
+ b=b*(1.0-density)+(0.29+0.29*sunlight*shine+0.055*warm+0.16*edge)*density;
+ let disk=sig(1850.0*(0.049-radial))*(1.0-0.61*density);
+ let aura=exp(-24.0*radial);
+ r=r+disk*0.78+aura*0.75;g=g+disk*0.64+aura*0.4;b=b+disk*0.63+aura*0.17;
+ let ridge=0.088+0.014*sin(u*53.0)+0.038*sin(u*13.8)+0.013*sin(u*247.0)+0.09*total-0.04;
+ if v<ridge {r=0.376+0.49*warm;g=0.31+0.22*warm;b=0.492+0.06*warm;}
+ // Parallax building lines. Each layer is a separate world-depth plane.
+ let layer=0;
+ while layer<5 {
+ let depth=2.0+0.46*real(layer*layer);
+ let world=1024.0+ox+u*246.0/depth;
+ let cell=integer(world);let loc=world-real(cell);
+ let h=real(((cell*54311+layer*871)*1357)&65535)/65536.0;
+ let k=real(((cell*42313+layer*2345)*2537)&65535)/65536.0;
+ let height0=0.038+0.065*h+0.052*k;
+ if k>0.93 {height0=height0+0.136*h;}
+ if layer>3 {height0=height0*0.78;}
+ let extent=0.26+0.2*k;let ad=sqrt((loc-0.5)*(loc-0.5));
+ let limit=0.0;
+ if ad<extent {limit=height0;}
+ if ad<extent*0.66 {limit=height0+0.013;}
+ if ad<0.014 {limit=height0+0.052;}
+ if v<limit {
+ let fall=exp(-0.4*real(layer));
+ let rays=warm*fall;
+ r=0.044+0.254*fall+0.27*rays;g=0.063+0.153*fall+0.15*rays;b=0.14+0.211*fall+0.045*rays;
+ if loc>0.68 {r=r+0.06;g=g+0.029;b=b+0.038;}
+ if v<height0 {
+ let wx0=loc*8.0;let wy0=v*142.0;
+ let window=real(((cell*263+integer(wx0)*123+integer(wy0)*763+layer*1209)*10991)&65535)/65536.0;
+ if window>0.66 {if wx0-real(integer(wx0))>0.56 {if wy0-real(integer(wy0))>0.59 {
+ let lit=0.32+0.64*h;r=r+lit;g=g+lit*0.65;b=b+lit*0.22;}}}
+ }
+ if v>height0+0.051 {r=0.93;g=0.24;b=0.14;}
+ }
+ layer=layer+1;
+ }
+ if water==1 {
+ let gold=maxf(0.0,shimmer-0.38)*exp(-dx*dx/(0.002+d*0.037));
+ r=r*0.71+0.78*gold;g=g*0.79+0.49*gold;b=b*0.91+0.28*gold;
+ }
+ store(dst,3*id,r);store(dst,3*id+1,g);store(dst,3*id+2,b);
+ }
+}
+@ptx(sm_75)
+fn composite(ctrl:u64,back:u64,front:u64,dst:u64,width:i64,height:i64,count:i64)->void {
+ let id=block()*256+lane();if id<count {
+ let chan=0;let packed=0;
+ let xx=id%width;let yy=id/width;
+ let fx=(real(xx)/real(width)-0.5);let fy=(real(yy)/real(height)-0.5);
+ let edge=1.08-0.65*(fx*fx+fy*fy);
+ let t=get(ctrl,0);let op=real(byte(front,4*id+3))/255.0;
+ let level=minf(1.0,minf(t*3.7,(12.0-t)*2.82));
+ let glint=0.097*exp(-fy*fy*116.0)*exp(-fx*fx*11.0);
+ while chan<3 {
+ let c=get(back,id*3+chan)*(1.0-op)+real(byte(front,4*id+chan))/255.0;
+ let sum=0.0;let j=0;
+ while j<30 {
+ let rr=real(j*j)*0.000055*real(height);let theta=real(j)*2.39996;
+ let x=xx+integer(rr*cos(theta));let y=yy+integer(rr*sin(theta));
+ if x>=0 {if x<width {if y>=0 {if y<height {
+ let index=y*width+x;let mix=real(byte(front,index*4+3))/255.0;
+ let value=get(back,index*3+chan)*(1.0-mix)+real(byte(front,index*4+chan))/255.0;
+ sum=sum+maxf(0.0,value-0.73);
+ }}}}
+ j=j+1;}
+ let grain=real(((id*233459+integer(24.0*t)*4427)*7341)&65535)/65536.0-0.5;
+ let tone=level*(edge*(c+sum*0.014+glint*0.22)+grain*0.003);
+ packed=packed*256+integer(minf(255.0,maxf(0.0,tone*255.0)));
+ chan=chan+1;}
+ store(dst,id,real(packed));
+ }
+}
+
+// Bias-free detail regressor with four oriented second differences,
+// eight tanh units and a scalar output shared across RGB.
+@ptx(sm_75)
+fn fit(x:u64,w:u64,out:u64,grad:u64,offset:i64,learn:i64,count:i64)->void {
+ let i=block()*256+lane();if i<count {
+ let d=(i+offset)*5;let f=get(x,d);let g=get(x,d+1);let h=get(x,d+2);let k=get(x,d+3);
+ let j=0;let s=0.0;
+ while j<8 {
+ let p=j*5;let a=f*get(w,p)+g*get(w,p+1)+h*get(w,p+2)+k*get(w,p+3);
+ let b=2.0*sig(2.0*a)-1.0;
+ s=s+b*get(w,p+4);j=j+1;}
+ let err=s-get(x,d+4);store(out,i,err);
+ if learn==1 {
+ j=0;while j<8 {
+ let u=j*5;let v=f*get(w,u)+g*get(w,u+1)+h*get(w,u+2)+k*get(w,u+3);
+ let z=2.0*sig(2.0*v)-1.0;let delta=err*get(w,u+4)*(1.0-z*z);
+ atom(grad,u,delta*f);atom(grad,u+1,delta*g);atom(grad,u+2,delta*h);atom(grad,u+3,delta*k);atom(grad,u+4,err*z);
+ j=j+1;}
+ }
+ }
+}
+@ptx(sm_75)
+fn step(w:u64,grad:u64,m:u64,v:u64,rate:i64,count:i64)->void {
+ let i=block()*256+lane();if i<count {
+ let g=get(grad,i)/512.0;
+ let p=0.9*get(m,i)+0.1*g;let q=0.99*get(v,i)+0.01*g*g;
+ store(m,i,p);store(v,i,q);acc(w,i,-real(rate)*0.000001*p/(sqrt(q)+0.0000001));
+ }}
+@ptx(sm_75)
+fn splitrgb(src:u64,dst:u64,count:i64)->void {
+ let i=block()*256+lane();if i<count {
+ let v=integer(get(src,i));
+ store(dst,3*i,real(v/65536));store(dst,3*i+1,real((v/256)&255));store(dst,3*i+2,real(v&255));}}
+@ptx(sm_75)
+fn detail(src:u64,dst:u64,w:u64,width:i64,height:i64,count:i64)->void {
+ let i=block()*256+lane();if i<count {
+ let channel=0;let val=0;
+ while channel<3 {
+ let p=3*i+channel;let x=i%width;let y=i/width;let stride=width*3;let d=get(src,p);let s=0.0;
+ if x>0 {if x<width-1 {if y>0 {if y<height-1 {
+ let f=(d-0.5*(get(src,p-3)+get(src,p+3)))/64.0;
+ let g=(d-0.5*(get(src,p-stride)+get(src,p+stride)))/64.0;
+ let h=(d-0.5*(get(src,p-stride-3)+get(src,p+stride+3)))/64.0;
+ let k=(d-0.5*(get(src,p-stride+3)+get(src,p+stride-3)))/64.0;
+ let j=0;while j<8 {
+ let b=j*5;let a=f*get(w,b)+g*get(w,b+1)+h*get(w,b+2)+k*get(w,b+3);
+ s=s+(2.0*sig(2.0*a)-1.0)*get(w,b+4);j=j+1;}
+ }}}}
+ let refined=d+maxf(-8.0,minf(8.0,13.0*s));
+ val=val*256+integer(minf(255.0,maxf(0.0,refined+0.5)));channel=channel+1;}
+ store(dst,i,real(val));}}
+

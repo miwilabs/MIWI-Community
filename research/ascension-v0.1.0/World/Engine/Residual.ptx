@@ -1,0 +1,5421 @@
+.version 7.0
+.target sm_75
+.address_size 64
+.visible .entry observe(.param .b64 arg0,.param .b64 arg1,.param .b64 arg2) {
+.reg .pred %p;
+.reg .b32 %a,%b,%r<97>;
+.reg .b64 %addr,%d<97>;
+.reg .f32 %f<97>;
+.shared .align 4 .b8 tile[4096];
+ ld.param.b64 %addr,[arg0];
+ mov.u64 %d1,%addr;
+ ld.param.b64 %addr,[arg1];
+ mov.u64 %d2,%addr;
+ ld.param.b64 %addr,[arg2];
+ cvt.s32.s64 %r3,%addr;
+ mov.u32 %r6,%ctaid.x;
+ mov.s32 %r8,256;
+ mul.lo.s32 %r5,%r6,%r8;
+ mov.u32 %r9,%tid.x;
+ add.s32 %r4,%r5,%r9;
+ mov.s32 %r11,%r4;
+begin11:
+ setp.ge.s32 %p,%r11,%r3;
+ @%p bra end11;
+ mov.s32 %r17,120;
+ mul.lo.s32 %r15,%r11,%r17;
+ mov.s32 %r18,%r15;
+ mov.s32 %r19,0;
+ mov.s32 %r20,%r19;
+ mov.s32 %r21,0;
+ mov.s32 %r22,%r21;
+ mov.s32 %r24,2;
+ neg.s32 %r25,%r24;
+ mov.s32 %r26,%r25;
+begin26:
+ mov.s32 %r29,120;
+ setp.ge.s32 %p,%r20,%r29;
+ @%p bra end26;
+ add.s32 %r32,%r18,%r20;
+ mul.wide.s32 %addr,%r32,1;
+ add.u64 %addr,%addr,%d1;
+ ld.global.u8 %r30,[%addr];
+ mov.s32 %r36,%r30;
+begin36:
+ mov.s32 %r39,48;
+ setp.lt.s32 %p,%r36,%r39;
+ @%p bra end36;
+begin39:
+ mov.s32 %r42,57;
+ setp.gt.s32 %p,%r36,%r42;
+ @%p bra end39;
+begin42:
+ mov.s32 %r46,1;
+ add.s32 %r44,%r26,%r46;
+ setp.ne.s32 %p,%r44,%r20;
+ @%p bra end42;
+ mov.s32 %r48,5;
+ mov.s32 %r22,%r48;
+end42:
+begin48:
+ mov.s32 %r51,3;
+ setp.ge.s32 %p,%r22,%r51;
+ @%p bra end48;
+ mov.s32 %r57,8;
+ mul.lo.s32 %r55,%r11,%r57;
+ add.s32 %r54,%r55,%r22;
+ mov.s32 %r62,48;
+ sub.s32 %r60,%r36,%r62;
+ cvt.rn.f32.s32 %f63,%r60;
+ mul.wide.s32 %addr,%r54,4;
+ add.u64 %addr,%addr,%d2;
+ st.global.f32 [%addr],%f63;
+ mov.s32 %r71,8;
+ mul.lo.s32 %r69,%r11,%r71;
+ mov.s32 %r72,3;
+ add.s32 %r68,%r69,%r72;
+ add.s32 %r67,%r68,%r22;
+ cvt.rn.f32.s32 %f76,%r20;
+ mul.wide.s32 %addr,%r67,4;
+ add.u64 %addr,%addr,%d2;
+ st.global.f32 [%addr],%f76;
+end48:
+ mov.s32 %r80,1;
+ add.s32 %r78,%r22,%r80;
+ mov.s32 %r22,%r78;
+ mov.s32 %r26,%r20;
+end39:
+end36:
+ mov.s32 %r84,1;
+ add.s32 %r82,%r20,%r84;
+ mov.s32 %r20,%r82;
+ bra begin26;
+end26:
+ mov.s32 %r90,8;
+ mul.lo.s32 %r88,%r11,%r90;
+ mov.s32 %r91,6;
+ add.s32 %r87,%r88,%r91;
+ cvt.rn.f32.s32 %f94,%r22;
+ mul.wide.s32 %addr,%r87,4;
+ add.u64 %addr,%addr,%d2;
+ st.global.f32 [%addr],%f94;
+end11:
+    ret;
+}
+.visible .entry features(.param .b64 arg0,.param .b64 arg1,.param .b64 arg2,.param .b64 arg3,.param .b64 arg4) {
+.reg .pred %p;
+.reg .b32 %a,%b,%r<189>;
+.reg .b64 %addr,%d<189>;
+.reg .f32 %f<189>;
+.shared .align 4 .b8 tile[4096];
+ ld.param.b64 %addr,[arg0];
+ mov.u64 %d1,%addr;
+ ld.param.b64 %addr,[arg1];
+ mov.u64 %d2,%addr;
+ ld.param.b64 %addr,[arg2];
+ mov.u64 %d3,%addr;
+ ld.param.b64 %addr,[arg3];
+ cvt.s32.s64 %r4,%addr;
+ ld.param.b64 %addr,[arg4];
+ cvt.s32.s64 %r5,%addr;
+ mov.u32 %r8,%ctaid.x;
+ mov.s32 %r10,256;
+ mul.lo.s32 %r7,%r8,%r10;
+ mov.u32 %r11,%tid.x;
+ add.s32 %r6,%r7,%r11;
+ mov.s32 %r13,%r6;
+begin13:
+ setp.ge.s32 %p,%r13,%r5;
+ @%p bra end13;
+ mov.s32 %r19,192;
+ div.s32 %r17,%r13,%r19;
+ mov.s32 %r20,%r17;
+ mov.s32 %r23,2;
+ div.s32 %r21,%r20,%r23;
+ mov.s32 %r24,%r21;
+ mov.s32 %r27,2;
+ rem.s32 %r25,%r20,%r27;
+ mov.s32 %r28,%r25;
+ mov.s32 %r31,192;
+ rem.s32 %r29,%r13,%r31;
+ mov.s32 %r32,%r29;
+ mov.s32 %r40,8;
+ mul.lo.s32 %r38,%r24,%r40;
+ mov.s32 %r41,4;
+ add.s32 %r37,%r38,%r41;
+ add.s32 %r36,%r37,%r28;
+ mul.wide.s32 %addr,%r36,4;
+ add.u64 %addr,%addr,%d2;
+ ld.global.f32 %f43,[%addr];
+ cvt.rzi.s32.f32 %r33,%f43;
+ mov.s32 %r45,%r33;
+ mov.s32 %r53,8;
+ mul.lo.s32 %r51,%r24,%r53;
+ mov.s32 %r54,3;
+ add.s32 %r50,%r51,%r54;
+ add.s32 %r49,%r50,%r28;
+ mul.wide.s32 %addr,%r49,4;
+ add.u64 %addr,%addr,%d2;
+ ld.global.f32 %f56,[%addr];
+ cvt.rzi.s32.f32 %r46,%f56;
+ mov.s32 %r58,%r46;
+ mov.s32 %r59,120;
+ mov.s32 %r60,%r59;
+begin60:
+ mov.s32 %r63,0;
+ setp.ne.s32 %p,%r28,%r63;
+ @%p bra end60;
+begin63:
+ mov.s32 %r70,8;
+ mul.lo.s32 %r68,%r24,%r70;
+ mov.s32 %r71,6;
+ add.s32 %r67,%r68,%r71;
+ mul.wide.s32 %addr,%r67,4;
+ add.u64 %addr,%addr,%d2;
+ ld.global.f32 %f72,[%addr];
+ mov.f32 %f74,0f40000000;
+ setp.le.f32 %p,%f72,%f74;
+ @%p bra end63;
+ mov.s32 %r81,8;
+ mul.lo.s32 %r79,%r24,%r81;
+ mov.s32 %r82,5;
+ add.s32 %r78,%r79,%r82;
+ mul.wide.s32 %addr,%r78,4;
+ add.u64 %addr,%addr,%d2;
+ ld.global.f32 %f83,[%addr];
+ cvt.rzi.s32.f32 %r75,%f83;
+ mov.s32 %r60,%r75;
+end63:
+end60:
+ mov.s32 %r90,4;
+ div.s32 %r88,%r32,%r90;
+ add.s32 %r86,%r45,%r88;
+ mov.s32 %r91,24;
+ sub.s32 %r85,%r86,%r91;
+ mov.s32 %r92,%r85;
+ mov.s32 %r94,2;
+ mov.s32 %r97,4;
+ rem.s32 %r95,%r32,%r97;
+ add.s32 %r93,%r94,%r95;
+ mov.s32 %r98,%r93;
+ mov.s32 %r99,0;
+ mov.s32 %r100,%r99;
+begin100:
+ setp.le.s32 %p,%r92,%r58;
+ @%p bra end100;
+begin103:
+ add.s32 %r105,%r92,%r98;
+ setp.gt.s32 %p,%r105,%r60;
+ @%p bra end103;
+ mov.s32 %r112,317;
+ mul.lo.s32 %r110,%r4,%r112;
+ mov.s32 %r115,937;
+ mul.lo.s32 %r113,%r98,%r115;
+ add.s32 %r109,%r110,%r113;
+ mov.s32 %r116,%r109;
+begin116:
+ setp.le.s32 %p,%r92,%r45;
+ @%p bra end116;
+ mov.s32 %r122,43141;
+ add.s32 %r120,%r116,%r122;
+ mov.s32 %r116,%r120;
+end116:
+ mov.s32 %r123,0;
+ mov.s32 %r124,%r123;
+begin124:
+ setp.ge.s32 %p,%r124,%r98;
+ @%p bra end124;
+ mov.s32 %r134,120;
+ mul.lo.s32 %r132,%r24,%r134;
+ add.s32 %r131,%r132,%r92;
+ add.s32 %r130,%r131,%r124;
+ mul.wide.s32 %addr,%r130,1;
+ add.u64 %addr,%addr,%d1;
+ ld.global.u8 %r128,[%addr];
+ mov.s32 %r138,%r128;
+begin138:
+ mov.s32 %r141,65;
+ setp.lt.s32 %p,%r138,%r141;
+ @%p bra end138;
+begin141:
+ mov.s32 %r144,90;
+ setp.gt.s32 %p,%r138,%r144;
+ @%p bra end141;
+ mov.s32 %r147,32;
+ add.s32 %r145,%r138,%r147;
+ mov.s32 %r138,%r145;
+end141:
+end138:
+begin147:
+ mov.s32 %r150,48;
+ setp.lt.s32 %p,%r138,%r150;
+ @%p bra end147;
+begin150:
+ mov.s32 %r153,57;
+ setp.gt.s32 %p,%r138,%r153;
+ @%p bra end150;
+ mov.s32 %r154,35;
+ mov.s32 %r138,%r154;
+end150:
+end147:
+ mov.s32 %r159,257;
+ mul.lo.s32 %r157,%r116,%r159;
+ add.s32 %r156,%r157,%r138;
+ mov.s32 %r161,16777215;
+ and.b32 %r155,%r156,%r161;
+ mov.s32 %r116,%r155;
+ mov.s32 %r164,1;
+ add.s32 %r162,%r124,%r164;
+ mov.s32 %r124,%r162;
+ bra begin124;
+end124:
+ mov.s32 %r170,8192;
+ div.s32 %r168,%r116,%r170;
+ xor.b32 %r166,%r116,%r168;
+ mov.s32 %r171,421;
+ mul.lo.s32 %r165,%r166,%r171;
+ mov.s32 %r116,%r165;
+ mov.s32 %r173,1;
+ mov.s32 %r179,65536;
+ div.s32 %r177,%r116,%r179;
+ xor.b32 %r175,%r116,%r177;
+ mov.s32 %r180,65535;
+ and.b32 %r174,%r175,%r180;
+ add.s32 %r172,%r173,%r174;
+ mov.s32 %r100,%r172;
+end103:
+end100:
+ cvt.rn.f32.s32 %f186,%r100;
+ mul.wide.s32 %addr,%r13,4;
+ add.u64 %addr,%addr,%d3;
+ st.global.f32 [%addr],%f186;
+end13:
+    ret;
+}
+.visible .entry initweight(.param .b64 arg0,.param .b64 arg1,.param .b64 arg2) {
+.reg .pred %p;
+.reg .b32 %a,%b,%r<83>;
+.reg .b64 %addr,%d<83>;
+.reg .f32 %f<83>;
+.shared .align 4 .b8 tile[4096];
+ ld.param.b64 %addr,[arg0];
+ mov.u64 %d1,%addr;
+ ld.param.b64 %addr,[arg1];
+ cvt.s32.s64 %r2,%addr;
+ ld.param.b64 %addr,[arg2];
+ cvt.s32.s64 %r3,%addr;
+ mov.u32 %r6,%ctaid.x;
+ mov.s32 %r8,256;
+ mul.lo.s32 %r5,%r6,%r8;
+ mov.u32 %r9,%tid.x;
+ add.s32 %r4,%r5,%r9;
+ mov.s32 %r11,%r4;
+begin11:
+ setp.ge.s32 %p,%r11,%r3;
+ @%p bra end11;
+ mov.s32 %r19,1103515245;
+ mul.lo.s32 %r17,%r11,%r19;
+ mov.s32 %r22,314159;
+ mul.lo.s32 %r20,%r2,%r22;
+ add.s32 %r16,%r17,%r20;
+ mov.s32 %r23,2147483647;
+ and.b32 %r15,%r16,%r23;
+ mov.s32 %r24,%r15;
+ mov.s32 %r33,65536;
+ div.s32 %r31,%r24,%r33;
+ xor.b32 %r29,%r24,%r31;
+ mov.s32 %r34,65535;
+ and.b32 %r28,%r29,%r34;
+ cvt.rn.f32.s32 %f35,%r28;
+ mov.f32 %f37,0f47800000;
+ div.rn.f32 %f38,%f35,%f37;
+ mov.f32 %f40,0f3F000000;
+ sub.rn.f32 %f41,%f38,%f40;
+ mov.f32 %f42,%f41;
+ mov.f32 %f46,0f3D4CCCCD;
+ mul.rn.f32 %f47,%f42,%f46;
+ mov.f32 %f48,%f47;
+begin48:
+ mov.s32 %r51,524304;
+ setp.lt.s32 %p,%r11,%r51;
+ @%p bra end48;
+ mov.f32 %f53,0f00000000;
+ mov.f32 %f48,%f53;
+end48:
+begin53:
+ mov.s32 %r56,524296;
+ setp.lt.s32 %p,%r11,%r56;
+ @%p bra end53;
+begin56:
+ mov.s32 %r59,524304;
+ setp.ge.s32 %p,%r11,%r59;
+ @%p bra end56;
+ mov.f32 %f62,0f3F19999A;
+ mov.f32 %f65,0f3DCCCCCD;
+ mul.rn.f32 %f67,%f65,%f42;
+ add.rn.f32 %f68,%f62,%f67;
+ mov.f32 %f48,%f68;
+begin68:
+ mov.s32 %r72,1;
+ and.b32 %r70,%r11,%r72;
+ mov.s32 %r73,0;
+ setp.le.s32 %p,%r70,%r73;
+ @%p bra end68;
+ neg.f32 %f76,%f48;
+ mov.f32 %f48,%f76;
+end68:
+end56:
+end53:
+ mul.wide.s32 %addr,%r11,4;
+ add.u64 %addr,%addr,%d1;
+ st.global.f32 [%addr],%f48;
+end11:
+    ret;
+}
+.visible .entry hidden(.param .b64 arg0,.param .b64 arg1,.param .b64 arg2,.param .b64 arg3) {
+.reg .pred %p;
+.reg .b32 %a,%b,%r<137>;
+.reg .b64 %addr,%d<137>;
+.reg .f32 %f<137>;
+.shared .align 4 .b8 tile[4096];
+ ld.param.b64 %addr,[arg0];
+ mov.u64 %d1,%addr;
+ ld.param.b64 %addr,[arg1];
+ mov.u64 %d2,%addr;
+ ld.param.b64 %addr,[arg2];
+ mov.u64 %d3,%addr;
+ ld.param.b64 %addr,[arg3];
+ cvt.s32.s64 %r4,%addr;
+ mov.u32 %r7,%ctaid.x;
+ mov.s32 %r9,256;
+ mul.lo.s32 %r6,%r7,%r9;
+ mov.u32 %r10,%tid.x;
+ add.s32 %r5,%r6,%r10;
+ mov.s32 %r12,%r5;
+begin12:
+ setp.ge.s32 %p,%r12,%r4;
+ @%p bra end12;
+ mov.s32 %r18,8;
+ div.s32 %r16,%r12,%r18;
+ mov.s32 %r19,%r16;
+ mov.s32 %r22,8;
+ rem.s32 %r20,%r12,%r22;
+ mov.s32 %r23,%r20;
+ mov.f32 %f25,0f00000000;
+ mov.f32 %f26,%f25;
+ mov.s32 %r27,0;
+ mov.s32 %r28,%r27;
+ mov.f32 %f30,0f00000000;
+ mov.f32 %f31,%f30;
+begin31:
+ mov.s32 %r34,192;
+ setp.ge.s32 %p,%r28,%r34;
+ @%p bra end31;
+ mov.s32 %r41,192;
+ mul.lo.s32 %r39,%r19,%r41;
+ add.s32 %r38,%r39,%r28;
+ mul.wide.s32 %addr,%r38,4;
+ add.u64 %addr,%addr,%d1;
+ ld.global.f32 %f43,[%addr];
+ cvt.rzi.s32.f32 %r35,%f43;
+ mov.s32 %r45,%r35;
+begin45:
+ mov.s32 %r48,0;
+ setp.le.s32 %p,%r45,%r48;
+ @%p bra end45;
+ mov.f32 %f50,0f3F800000;
+ mov.f32 %f51,%f50;
+begin51:
+ mov.s32 %r54,48;
+ setp.ge.s32 %p,%r28,%r54;
+ @%p bra end51;
+ mov.f32 %f56,0f3F000000;
+ mov.f32 %f51,%f56;
+end51:
+begin56:
+ mov.s32 %r59,147;
+ setp.le.s32 %p,%r28,%r59;
+ @%p bra end56;
+ mov.f32 %f61,0f3F000000;
+ mov.f32 %f51,%f61;
+end56:
+ mov.s32 %r70,8;
+ mul.lo.s32 %r68,%r45,%r70;
+ add.s32 %r67,%r68,%r23;
+ mul.wide.s32 %addr,%r67,4;
+ add.u64 %addr,%addr,%d2;
+ ld.global.f32 %f72,[%addr];
+ mul.rn.f32 %f74,%f72,%f51;
+ add.rn.f32 %f75,%f26,%f74;
+ mov.f32 %f26,%f75;
+ mul.rn.f32 %f81,%f51,%f51;
+ add.rn.f32 %f82,%f31,%f81;
+ mov.f32 %f31,%f82;
+end45:
+ mov.s32 %r85,1;
+ add.s32 %r83,%r28,%r85;
+ mov.s32 %r28,%r83;
+ bra begin31;
+end31:
+ mov.f32 %f88,0f3F800000;
+ mov.f32 %f92,0f3F800000;
+ add.rn.f32 %f94,%f92,%f31;
+ sqrt.rn.f32 %f95,%f94;
+ div.rn.f32 %f96,%f88,%f95;
+ mov.f32 %f97,%f96;
+ mov.s32 %r103,10;
+ mul.lo.s32 %r101,%r19,%r103;
+ add.s32 %r100,%r101,%r23;
+ mov.f32 %f108,0f40000000;
+ mov.f32 %f113,0f40000000;
+ mul.rn.f32 %f115,%f113,%f26;
+ mul.rn.f32 %f117,%f115,%f97;
+ mul.f32 %f118,%f117,0fbfb8aa3b;
+ ex2.approx.f32 %f118,%f118;
+ add.f32 %f118,%f118,0f3f800000;
+ rcp.rn.f32 %f118,%f118;
+ mul.rn.f32 %f119,%f108,%f118;
+ mov.f32 %f121,0f3F800000;
+ sub.rn.f32 %f122,%f119,%f121;
+ mul.wide.s32 %addr,%r100,4;
+ add.u64 %addr,%addr,%d3;
+ st.global.f32 [%addr],%f122;
+begin123:
+ mov.s32 %r126,0;
+ setp.ne.s32 %p,%r23,%r126;
+ @%p bra end123;
+ mov.s32 %r132,10;
+ mul.lo.s32 %r130,%r19,%r132;
+ mov.s32 %r133,8;
+ add.s32 %r129,%r130,%r133;
+ mul.wide.s32 %addr,%r129,4;
+ add.u64 %addr,%addr,%d3;
+ st.global.f32 [%addr],%f97;
+end123:
+end12:
+    ret;
+}
+.visible .entry predictops(.param .b64 arg0,.param .b64 arg1,.param .b64 arg2,.param .b64 arg3,.param .b64 arg4) {
+.reg .pred %p;
+.reg .b32 %a,%b,%r<84>;
+.reg .b64 %addr,%d<84>;
+.reg .f32 %f<84>;
+.shared .align 4 .b8 tile[4096];
+ ld.param.b64 %addr,[arg0];
+ mov.u64 %d1,%addr;
+ ld.param.b64 %addr,[arg1];
+ mov.u64 %d2,%addr;
+ ld.param.b64 %addr,[arg2];
+ mov.u64 %d3,%addr;
+ ld.param.b64 %addr,[arg3];
+ mov.u64 %d4,%addr;
+ ld.param.b64 %addr,[arg4];
+ cvt.s32.s64 %r5,%addr;
+ mov.u32 %r8,%ctaid.x;
+ mov.s32 %r10,256;
+ mul.lo.s32 %r7,%r8,%r10;
+ mov.u32 %r11,%tid.x;
+ add.s32 %r6,%r7,%r11;
+ mov.s32 %r13,%r6;
+begin13:
+ setp.ge.s32 %p,%r13,%r5;
+ @%p bra end13;
+ mov.f32 %f18,0f00000000;
+ mov.f32 %f19,%f18;
+ mov.s32 %r20,0;
+ mov.s32 %r21,%r20;
+begin21:
+ mov.s32 %r24,2;
+ setp.ge.s32 %p,%r21,%r24;
+ @%p bra end21;
+ mov.s32 %r28,2;
+ mul.lo.s32 %r26,%r13,%r28;
+ add.s32 %r25,%r26,%r21;
+ mov.s32 %r30,%r25;
+ mov.s32 %r31,0;
+ mov.s32 %r32,%r31;
+ mov.f32 %f36,0f3E000000;
+ mul.rn.f32 %f37,%f19,%f36;
+ mov.f32 %f38,%f37;
+begin38:
+ mov.s32 %r41,8;
+ setp.ge.s32 %p,%r32,%r41;
+ @%p bra end38;
+ mov.s32 %r48,10;
+ mul.lo.s32 %r46,%r30,%r48;
+ add.s32 %r45,%r46,%r32;
+ mul.wide.s32 %addr,%r45,4;
+ add.u64 %addr,%addr,%d2;
+ ld.global.f32 %f50,[%addr];
+ mov.s32 %r54,524296;
+ add.s32 %r53,%r54,%r32;
+ mul.wide.s32 %addr,%r53,4;
+ add.u64 %addr,%addr,%d3;
+ ld.global.f32 %f56,[%addr];
+ fma.rn.f32 %f58,%f50,%f56,%f38;
+ mov.f32 %f38,%f58;
+ mov.s32 %r61,1;
+ add.s32 %r59,%r32,%r61;
+ mov.s32 %r32,%r59;
+ bra begin38;
+end38:
+ mul.f32 %f64,%f38,0fbfb8aa3b;
+ ex2.approx.f32 %f64,%f64;
+ add.f32 %f64,%f64,0f3f800000;
+ rcp.rn.f32 %f64,%f64;
+ mov.f32 %f65,%f64;
+ mul.wide.s32 %addr,%r30,4;
+ add.u64 %addr,%addr,%d4;
+ st.global.f32 [%addr],%f65;
+ mov.f32 %f74,0f40000000;
+ mul.rn.f32 %f76,%f74,%f65;
+ mov.f32 %f78,0f3F800000;
+ sub.rn.f32 %f79,%f76,%f78;
+ mov.f32 %f19,%f79;
+ mov.s32 %r82,1;
+ add.s32 %r80,%r21,%r82;
+ mov.s32 %r21,%r80;
+ bra begin21;
+end21:
+end13:
+    ret;
+}
+.visible .entry reverse(.param .b64 arg0,.param .b64 arg1,.param .b64 arg2,.param .b64 arg3,.param .b64 arg4,.param .b64 arg5,.param .b64 arg6,.param .b64 arg7,.param .b64 arg8) {
+.reg .pred %p;
+.reg .b32 %a,%b,%r<487>;
+.reg .b64 %addr,%d<487>;
+.reg .f32 %f<487>;
+.shared .align 4 .b8 tile[4096];
+ ld.param.b64 %addr,[arg0];
+ mov.u64 %d1,%addr;
+ ld.param.b64 %addr,[arg1];
+ mov.u64 %d2,%addr;
+ ld.param.b64 %addr,[arg2];
+ mov.u64 %d3,%addr;
+ ld.param.b64 %addr,[arg3];
+ mov.u64 %d4,%addr;
+ ld.param.b64 %addr,[arg4];
+ mov.u64 %d5,%addr;
+ ld.param.b64 %addr,[arg5];
+ mov.u64 %d6,%addr;
+ ld.param.b64 %addr,[arg6];
+ mov.u64 %d7,%addr;
+ ld.param.b64 %addr,[arg7];
+ cvt.s32.s64 %r8,%addr;
+ ld.param.b64 %addr,[arg8];
+ cvt.s32.s64 %r9,%addr;
+ mov.u32 %r12,%ctaid.x;
+ mov.s32 %r14,256;
+ mul.lo.s32 %r11,%r12,%r14;
+ mov.u32 %r15,%tid.x;
+ add.s32 %r10,%r11,%r15;
+ mov.s32 %r17,%r10;
+begin17:
+ setp.ge.s32 %p,%r17,%r9;
+ @%p bra end17;
+ mov.s32 %r23,8;
+ mul.lo.s32 %r21,%r17,%r23;
+ mov.s32 %r24,%r21;
+ mov.s32 %r25,1;
+ mov.s32 %r26,%r25;
+begin26:
+ mov.s32 %r32,4;
+ add.s32 %r30,%r24,%r32;
+ mul.wide.s32 %addr,%r30,1;
+ add.u64 %addr,%addr,%d1;
+ ld.global.u8 %r28,[%addr];
+ mov.s32 %r34,2;
+ setp.ne.s32 %p,%r28,%r34;
+ @%p bra end26;
+ mov.s32 %r35,0;
+ mov.s32 %r26,%r35;
+end26:
+ mov.s32 %r40,2;
+ mul.lo.s32 %r38,%r17,%r40;
+ mul.wide.s32 %addr,%r38,4;
+ add.u64 %addr,%addr,%d4;
+ ld.global.f32 %f41,[%addr];
+ mov.f32 %f42,%f41;
+ mov.s32 %r48,2;
+ mul.lo.s32 %r46,%r17,%r48;
+ mov.s32 %r49,1;
+ add.s32 %r45,%r46,%r49;
+ mul.wide.s32 %addr,%r45,4;
+ add.u64 %addr,%addr,%d4;
+ ld.global.f32 %f50,[%addr];
+ mov.f32 %f51,%f50;
+ mul.wide.s32 %addr,%r24,1;
+ add.u64 %addr,%addr,%d1;
+ ld.global.u8 %r53,[%addr];
+ cvt.rn.f32.s32 %f57,%r53;
+ mov.f32 %f58,%f57;
+ mov.s32 %r64,2;
+ add.s32 %r62,%r24,%r64;
+ mul.wide.s32 %addr,%r62,1;
+ add.u64 %addr,%addr,%d1;
+ ld.global.u8 %r60,[%addr];
+ cvt.rn.f32.s32 %f66,%r60;
+ mov.f32 %f67,%f66;
+ mov.s32 %r73,5;
+ add.s32 %r71,%r24,%r73;
+ mul.wide.s32 %addr,%r71,1;
+ add.u64 %addr,%addr,%d1;
+ ld.global.u8 %r69,[%addr];
+ cvt.rn.f32.s32 %f75,%r69;
+ mov.f32 %f76,%f75;
+ mov.f32 %f79,0f3F800000;
+ mov.f32 %f82,0f40000000;
+ mul.wide.s32 %addr,%r17,1;
+ add.u64 %addr,%addr,%d7;
+ ld.global.u8 %r84,[%addr];
+ cvt.rn.f32.s32 %f88,%r84;
+ mul.rn.f32 %f89,%f82,%f88;
+ sub.rn.f32 %f90,%f79,%f89;
+ mov.f32 %f91,%f90;
+ mov.f32 %f99,0f3F800000;
+ mov.f32 %f102,0f40000000;
+ mul.rn.f32 %f104,%f102,%f42;
+ sub.rn.f32 %f105,%f99,%f104;
+ mul.rn.f32 %f106,%f91,%f105;
+ mul.rn.f32 %f108,%f106,%f67;
+ add.rn.f32 %f109,%f58,%f108;
+ mov.f32 %f110,%f109;
+ mov.f32 %f118,0f3F800000;
+ mov.f32 %f121,0f40000000;
+ mul.rn.f32 %f123,%f121,%f51;
+ sub.rn.f32 %f124,%f118,%f123;
+ mul.rn.f32 %f125,%f91,%f124;
+ mul.rn.f32 %f127,%f125,%f76;
+ add.rn.f32 %f128,%f110,%f127;
+ mov.f32 %f129,%f128;
+ mov.s32 %r137,6;
+ add.s32 %r135,%r24,%r137;
+ mul.wide.s32 %addr,%r135,1;
+ add.u64 %addr,%addr,%d1;
+ ld.global.u8 %r133,[%addr];
+ cvt.rn.f32.s32 %f139,%r133;
+ sub.rn.f32 %f140,%f129,%f139;
+ mov.f32 %f141,%f140;
+ mov.s32 %r149,3;
+ add.s32 %r147,%r24,%r149;
+ mul.wide.s32 %addr,%r147,1;
+ add.u64 %addr,%addr,%d1;
+ ld.global.u8 %r145,[%addr];
+ cvt.rn.f32.s32 %f151,%r145;
+ sub.rn.f32 %f152,%f110,%f151;
+ mov.f32 %f153,%f152;
+ mov.s32 %r160,6;
+ add.s32 %r158,%r24,%r160;
+ mul.wide.s32 %addr,%r158,1;
+ add.u64 %addr,%addr,%d1;
+ ld.global.u8 %r156,[%addr];
+ cvt.rn.f32.s32 %f162,%r156;
+ mov.f32 %f168,0f3F800000;
+ mov.f32 %f171,0f40000000;
+ mul.rn.f32 %f173,%f171,%f51;
+ sub.rn.f32 %f174,%f168,%f173;
+ mul.rn.f32 %f175,%f91,%f174;
+ mul.rn.f32 %f177,%f175,%f76;
+ sub.rn.f32 %f178,%f162,%f177;
+ mov.f32 %f179,%f178;
+ mov.f32 %f187,0f3F800000;
+ mov.f32 %f190,0f40000000;
+ mul.rn.f32 %f192,%f190,%f42;
+ sub.rn.f32 %f193,%f187,%f192;
+ mul.rn.f32 %f194,%f91,%f193;
+ mul.rn.f32 %f196,%f194,%f67;
+ sub.rn.f32 %f197,%f179,%f196;
+ mov.f32 %f198,%f197;
+ mov.s32 %r206,3;
+ add.s32 %r204,%r24,%r206;
+ mul.wide.s32 %addr,%r204,1;
+ add.u64 %addr,%addr,%d1;
+ ld.global.u8 %r202,[%addr];
+ cvt.rn.f32.s32 %f208,%r202;
+ sub.rn.f32 %f209,%f179,%f208;
+ mov.f32 %f210,%f209;
+ sub.rn.f32 %f214,%f198,%f58;
+ mov.f32 %f215,%f214;
+ mov.f32 %f217,0f00000000;
+ mov.f32 %f218,%f217;
+ mov.s32 %r220,%r26;
+begin220:
+ mov.s32 %r223,0;
+ setp.lt.s32 %p,%r220,%r223;
+ @%p bra end220;
+ mov.s32 %r227,2;
+ mul.lo.s32 %r225,%r17,%r227;
+ add.s32 %r224,%r225,%r220;
+ mov.s32 %r229,%r224;
+ mul.wide.s32 %addr,%r229,4;
+ add.u64 %addr,%addr,%d4;
+ ld.global.f32 %f233,[%addr];
+ mov.f32 %f234,%f233;
+ mov.s32 %r241,1;
+ add.s32 %r239,%r24,%r241;
+ mov.s32 %r243,3;
+ mul.lo.s32 %r242,%r243,%r220;
+ add.s32 %r238,%r239,%r242;
+ mul.wide.s32 %addr,%r238,1;
+ add.u64 %addr,%addr,%d1;
+ ld.global.u8 %r236,[%addr];
+ cvt.rn.f32.s32 %f246,%r236;
+ mov.f32 %f247,%f246;
+ mov.f32 %f253,0f3CA3D70A;
+ neg.f32 %f254,%f253;
+ mul.rn.f32 %f256,%f254,%f76;
+ mul.rn.f32 %f258,%f256,%f141;
+ mov.f32 %f262,0f3CA3D70A;
+ mul.rn.f32 %f264,%f262,%f76;
+ add.rn.f32 %f268,%f210,%f215;
+ mul.rn.f32 %f269,%f264,%f268;
+ add.rn.f32 %f270,%f258,%f269;
+ mov.f32 %f271,%f270;
+begin271:
+ mov.s32 %r274,0;
+ setp.ne.s32 %p,%r220,%r274;
+ @%p bra end271;
+ mov.f32 %f280,0f3CA3D70A;
+ neg.f32 %f281,%f280;
+ mul.rn.f32 %f283,%f281,%f67;
+ add.rn.f32 %f287,%f141,%f153;
+ mul.rn.f32 %f288,%f283,%f287;
+ mov.f32 %f292,0f3CA3D70A;
+ mul.rn.f32 %f294,%f292,%f67;
+ mul.rn.f32 %f296,%f294,%f215;
+ add.rn.f32 %f297,%f288,%f296;
+ mov.f32 %f271,%f297;
+end271:
+ mov.f32 %f299,%f234;
+begin299:
+ mov.f32 %f303,0f3F000000;
+ setp.le.f32 %p,%f247,%f303;
+ @%p bra end299;
+ mov.f32 %f306,0f3F800000;
+ sub.rn.f32 %f308,%f306,%f234;
+ mov.f32 %f299,%f308;
+end299:
+ mov.f32 %f310,0f00000000;
+ mov.f32 %f311,%f310;
+begin311:
+ mov.f32 %f315,0f3E800000;
+ setp.le.f32 %p,%f299,%f315;
+ @%p bra end311;
+ mov.f32 %f320,0f3E800000;
+ sub.rn.f32 %f321,%f299,%f320;
+ mov.f32 %f323,0f40800000;
+ mul.rn.f32 %f324,%f321,%f323;
+ mov.f32 %f311,%f324;
+begin324:
+ mov.f32 %f328,0f3F000000;
+ setp.le.f32 %p,%f247,%f328;
+ @%p bra end324;
+ neg.f32 %f331,%f311;
+ mov.f32 %f311,%f331;
+end324:
+end311:
+ sub.rn.f32 %f336,%f234,%f247;
+ mov.f32 %f342,0f3F800000;
+ sub.rn.f32 %f344,%f342,%f234;
+ mul.rn.f32 %f345,%f234,%f344;
+ mul.rn.f32 %f352,%f91,%f271;
+ add.rn.f32 %f353,%f311,%f352;
+ add.rn.f32 %f355,%f353,%f218;
+ mul.rn.f32 %f356,%f345,%f355;
+ add.rn.f32 %f357,%f336,%f356;
+ mov.f32 %f358,%f357;
+ mov.f32 %f362,0f3E800000;
+ mul.rn.f32 %f363,%f358,%f362;
+ mov.f32 %f218,%f363;
+ mov.s32 %r364,0;
+ mov.s32 %r365,%r364;
+begin365:
+ mov.s32 %r368,8;
+ setp.ge.s32 %p,%r365,%r368;
+ @%p bra end365;
+ mov.s32 %r374,10;
+ mul.lo.s32 %r372,%r229,%r374;
+ add.s32 %r371,%r372,%r365;
+ mul.wide.s32 %addr,%r371,4;
+ add.u64 %addr,%addr,%d2;
+ ld.global.f32 %f376,[%addr];
+ mov.f32 %f377,%f376;
+ mov.f32 %f379,0f00000000;
+ mov.f32 %f380,%f379;
+begin380:
+ mov.s32 %r383,0;
+ setp.le.s32 %p,%r8,%r383;
+ @%p bra end380;
+ mov.s32 %r384,0;
+ mov.s32 %r385,%r384;
+begin385:
+ mov.s32 %r388,6;
+ setp.ge.s32 %p,%r385,%r388;
+ @%p bra end385;
+ mov.s32 %r402,6;
+ div.s32 %r400,%r17,%r402;
+ mov.s32 %r403,6;
+ mul.lo.s32 %r399,%r400,%r403;
+ add.s32 %r398,%r399,%r385;
+ mov.s32 %r405,2;
+ mul.lo.s32 %r397,%r398,%r405;
+ add.s32 %r396,%r397,%r220;
+ mov.s32 %r407,10;
+ mul.lo.s32 %r395,%r396,%r407;
+ add.s32 %r394,%r395,%r365;
+ mul.wide.s32 %addr,%r394,4;
+ add.u64 %addr,%addr,%d2;
+ ld.global.f32 %f409,[%addr];
+ mov.f32 %f411,0f40C00000;
+ div.rn.f32 %f412,%f409,%f411;
+ add.rn.f32 %f413,%f380,%f412;
+ mov.f32 %f380,%f413;
+ mov.s32 %r416,1;
+ add.s32 %r414,%r385,%r416;
+ mov.s32 %r385,%r414;
+ bra begin385;
+end385:
+end380:
+ mov.s32 %r421,524296;
+ add.s32 %r420,%r421,%r365;
+ mul.wide.s32 %addr,%r420,4;
+ add.u64 %addr,%addr,%d3;
+ ld.global.f32 %f423,[%addr];
+ mul.rn.f32 %f425,%f423,%f358;
+ mov.f32 %f426,%f425;
+begin426:
+ mov.s32 %r429,0;
+ setp.le.s32 %p,%r8,%r429;
+ @%p bra end426;
+ mov.f32 %f434,0f3DF5C28F;
+ sub.rn.f32 %f438,%f377,%f380;
+ mul.rn.f32 %f439,%f434,%f438;
+ add.rn.f32 %f440,%f426,%f439;
+ mov.f32 %f426,%f440;
+end426:
+ mov.s32 %r446,8;
+ mul.lo.s32 %r444,%r229,%r446;
+ add.s32 %r443,%r444,%r365;
+ mov.f32 %f452,0f3F800000;
+ mul.rn.f32 %f456,%f377,%f377;
+ sub.rn.f32 %f457,%f452,%f456;
+ mul.rn.f32 %f459,%f457,%f426;
+ mov.s32 %r465,10;
+ mul.lo.s32 %r463,%r229,%r465;
+ mov.s32 %r466,8;
+ add.s32 %r462,%r463,%r466;
+ mul.wide.s32 %addr,%r462,4;
+ add.u64 %addr,%addr,%d2;
+ ld.global.f32 %f467,[%addr];
+ mul.rn.f32 %f468,%f459,%f467;
+ mul.wide.s32 %addr,%r443,4;
+ add.u64 %addr,%addr,%d6;
+ st.global.f32 [%addr],%f468;
+ mov.s32 %r473,524296;
+ add.s32 %r472,%r473,%r365;
+ mul.rn.f32 %f478,%f358,%f377;
+ mul.wide.s32 %addr,%r472,4;
+ add.u64 %addr,%addr,%d5;
+ atom.global.add.f32 %f479,[%addr],%f478;
+ mov.s32 %r482,1;
+ add.s32 %r480,%r365,%r482;
+ mov.s32 %r365,%r480;
+ bra begin365;
+end365:
+ mov.s32 %r485,1;
+ sub.s32 %r483,%r220,%r485;
+ mov.s32 %r220,%r483;
+ bra begin220;
+end220:
+end17:
+    ret;
+}
+.visible .entry scatter(.param .b64 arg0,.param .b64 arg1,.param .b64 arg2,.param .b64 arg3) {
+.reg .pred %p;
+.reg .b32 %a,%b,%r<73>;
+.reg .b64 %addr,%d<73>;
+.reg .f32 %f<73>;
+.shared .align 4 .b8 tile[4096];
+ ld.param.b64 %addr,[arg0];
+ mov.u64 %d1,%addr;
+ ld.param.b64 %addr,[arg1];
+ mov.u64 %d2,%addr;
+ ld.param.b64 %addr,[arg2];
+ mov.u64 %d3,%addr;
+ ld.param.b64 %addr,[arg3];
+ cvt.s32.s64 %r4,%addr;
+ mov.u32 %r7,%ctaid.x;
+ mov.s32 %r9,256;
+ mul.lo.s32 %r6,%r7,%r9;
+ mov.u32 %r10,%tid.x;
+ add.s32 %r5,%r6,%r10;
+ mov.s32 %r12,%r5;
+begin12:
+ setp.ge.s32 %p,%r12,%r4;
+ @%p bra end12;
+ mul.wide.s32 %addr,%r12,4;
+ add.u64 %addr,%addr,%d1;
+ ld.global.f32 %f20,[%addr];
+ cvt.rzi.s32.f32 %r16,%f20;
+ mov.s32 %r22,%r16;
+begin22:
+ mov.s32 %r25,0;
+ setp.le.s32 %p,%r22,%r25;
+ @%p bra end22;
+ mov.f32 %f27,0f3F800000;
+ mov.f32 %f28,%f27;
+begin28:
+ mov.s32 %r32,192;
+ rem.s32 %r30,%r12,%r32;
+ mov.s32 %r33,48;
+ setp.ge.s32 %p,%r30,%r33;
+ @%p bra end28;
+ mov.f32 %f35,0f3F000000;
+ mov.f32 %f28,%f35;
+end28:
+begin35:
+ mov.s32 %r39,192;
+ rem.s32 %r37,%r12,%r39;
+ mov.s32 %r40,147;
+ setp.le.s32 %p,%r37,%r40;
+ @%p bra end35;
+ mov.f32 %f42,0f3F000000;
+ mov.f32 %f28,%f42;
+end35:
+ mov.s32 %r43,0;
+ mov.s32 %r44,%r43;
+begin44:
+ mov.s32 %r47,8;
+ setp.ge.s32 %p,%r44,%r47;
+ @%p bra end44;
+ mov.s32 %r53,8;
+ mul.lo.s32 %r51,%r22,%r53;
+ add.s32 %r50,%r51,%r44;
+ mov.s32 %r63,192;
+ div.s32 %r61,%r12,%r63;
+ mov.s32 %r64,8;
+ mul.lo.s32 %r60,%r61,%r64;
+ add.s32 %r59,%r60,%r44;
+ mul.wide.s32 %addr,%r59,4;
+ add.u64 %addr,%addr,%d3;
+ ld.global.f32 %f66,[%addr];
+ mul.rn.f32 %f67,%f28,%f66;
+ mul.wide.s32 %addr,%r50,4;
+ add.u64 %addr,%addr,%d2;
+ atom.global.add.f32 %f68,[%addr],%f67;
+ mov.s32 %r71,1;
+ add.s32 %r69,%r44,%r71;
+ mov.s32 %r44,%r69;
+ bra begin44;
+end44:
+end22:
+end12:
+    ret;
+}
+.visible .entry optimizer(.param .b64 arg0,.param .b64 arg1,.param .b64 arg2,.param .b64 arg3,.param .b64 arg4,.param .b64 arg5) {
+.reg .pred %p;
+.reg .b32 %a,%b,%r<116>;
+.reg .b64 %addr,%d<116>;
+.reg .f32 %f<116>;
+.shared .align 4 .b8 tile[4096];
+ ld.param.b64 %addr,[arg0];
+ mov.u64 %d1,%addr;
+ ld.param.b64 %addr,[arg1];
+ mov.u64 %d2,%addr;
+ ld.param.b64 %addr,[arg2];
+ mov.u64 %d3,%addr;
+ ld.param.b64 %addr,[arg3];
+ mov.u64 %d4,%addr;
+ ld.param.b64 %addr,[arg4];
+ cvt.s32.s64 %r5,%addr;
+ ld.param.b64 %addr,[arg5];
+ cvt.s32.s64 %r6,%addr;
+ mov.u32 %r9,%ctaid.x;
+ mov.s32 %r11,256;
+ mul.lo.s32 %r8,%r9,%r11;
+ mov.u32 %r12,%tid.x;
+ add.s32 %r7,%r8,%r12;
+ mov.s32 %r14,%r7;
+begin14:
+ setp.ge.s32 %p,%r14,%r6;
+ @%p bra end14;
+ mul.wide.s32 %addr,%r14,4;
+ add.u64 %addr,%addr,%d2;
+ ld.global.f32 %f22,[%addr];
+ mov.f32 %f24,0f43C00000;
+ div.rn.f32 %f25,%f22,%f24;
+ mov.f32 %f26,%f25;
+ mov.f32 %f30,0f3F666666;
+ mul.wide.s32 %addr,%r14,4;
+ add.u64 %addr,%addr,%d3;
+ ld.global.f32 %f34,[%addr];
+ mul.rn.f32 %f35,%f30,%f34;
+ mov.f32 %f38,0f3DCCCCCD;
+ mul.rn.f32 %f40,%f38,%f26;
+ add.rn.f32 %f41,%f35,%f40;
+ mov.f32 %f42,%f41;
+ mov.f32 %f46,0f3F7D70A4;
+ mul.wide.s32 %addr,%r14,4;
+ add.u64 %addr,%addr,%d4;
+ ld.global.f32 %f50,[%addr];
+ mul.rn.f32 %f51,%f46,%f50;
+ mov.f32 %f55,0f3C23D70A;
+ mul.rn.f32 %f57,%f55,%f26;
+ mul.rn.f32 %f59,%f57,%f26;
+ add.rn.f32 %f60,%f51,%f59;
+ mov.f32 %f61,%f60;
+ mul.wide.s32 %addr,%r14,4;
+ add.u64 %addr,%addr,%d3;
+ st.global.f32 [%addr],%f42;
+ mul.wide.s32 %addr,%r14,4;
+ add.u64 %addr,%addr,%d4;
+ st.global.f32 [%addr],%f61;
+ cvt.rn.f32.s32 %f75,%r5;
+ mov.f32 %f77,0f358637BD;
+ mul.rn.f32 %f78,%f75,%f77;
+ mov.f32 %f79,%f78;
+begin79:
+ mov.s32 %r82,524296;
+ setp.lt.s32 %p,%r14,%r82;
+ @%p bra end79;
+ mov.f32 %f86,0f3E99999A;
+ mul.rn.f32 %f87,%f79,%f86;
+ mov.f32 %f79,%f87;
+end79:
+begin87:
+ mov.s32 %r90,524304;
+ setp.lt.s32 %p,%r14,%r90;
+ @%p bra end87;
+ mov.f32 %f94,0f40000000;
+ mul.rn.f32 %f95,%f79,%f94;
+ mov.f32 %f79,%f95;
+end87:
+ neg.f32 %f103,%f79;
+ mul.rn.f32 %f105,%f103,%f42;
+ sqrt.rn.f32 %f109,%f61;
+ mov.f32 %f111,0f358637BD;
+ add.rn.f32 %f112,%f109,%f111;
+ div.rn.f32 %f113,%f105,%f112;
+ mul.wide.s32 %addr,%r14,4;
+ add.u64 %addr,%addr,%d1;
+ ld.global.f32 %f114,[%addr];
+ add.f32 %f114,%f114,%f113;
+ st.global.f32 [%addr],%f114;
+end14:
+    ret;
+}
+.visible .entry solve(.param .b64 arg0,.param .b64 arg1,.param .b64 arg2,.param .b64 arg3,.param .b64 arg4) {
+.reg .pred %p;
+.reg .b32 %a,%b,%r<374>;
+.reg .b64 %addr,%d<374>;
+.reg .f32 %f<374>;
+.shared .align 4 .b8 tile[4096];
+ ld.param.b64 %addr,[arg0];
+ mov.u64 %d1,%addr;
+ ld.param.b64 %addr,[arg1];
+ mov.u64 %d2,%addr;
+ ld.param.b64 %addr,[arg2];
+ mov.u64 %d3,%addr;
+ ld.param.b64 %addr,[arg3];
+ mov.u64 %d4,%addr;
+ ld.param.b64 %addr,[arg4];
+ cvt.s32.s64 %r5,%addr;
+ mov.u32 %r8,%ctaid.x;
+ mov.s32 %r10,256;
+ mul.lo.s32 %r7,%r8,%r10;
+ mov.u32 %r11,%tid.x;
+ add.s32 %r6,%r7,%r11;
+ mov.s32 %r13,%r6;
+begin13:
+ setp.ge.s32 %p,%r13,%r5;
+ @%p bra end13;
+ mov.s32 %r19,8;
+ mul.lo.s32 %r17,%r13,%r19;
+ mov.s32 %r20,%r17;
+ mov.s32 %r26,6;
+ add.s32 %r24,%r20,%r26;
+ mul.wide.s32 %addr,%r24,4;
+ add.u64 %addr,%addr,%d1;
+ ld.global.f32 %f27,[%addr];
+ cvt.rzi.s32.f32 %r21,%f27;
+ mov.s32 %r29,%r21;
+ mul.wide.s32 %addr,%r13,4;
+ add.u64 %addr,%addr,%d3;
+ ld.global.f32 %f34,[%addr];
+ cvt.rzi.s32.f32 %r30,%f34;
+ mov.s32 %r36,%r30;
+ mul.wide.s32 %addr,%r20,4;
+ add.u64 %addr,%addr,%d1;
+ ld.global.f32 %f41,[%addr];
+ cvt.rzi.s32.f32 %r37,%f41;
+ mov.s32 %r43,%r37;
+ mov.s32 %r49,1;
+ add.s32 %r47,%r20,%r49;
+ mul.wide.s32 %addr,%r47,4;
+ add.u64 %addr,%addr,%d1;
+ ld.global.f32 %f50,[%addr];
+ cvt.rzi.s32.f32 %r44,%f50;
+ mov.s32 %r52,%r44;
+ mov.s32 %r58,2;
+ add.s32 %r56,%r20,%r58;
+ mul.wide.s32 %addr,%r56,4;
+ add.u64 %addr,%addr,%d1;
+ ld.global.f32 %f59,[%addr];
+ cvt.rzi.s32.f32 %r53,%f59;
+ mov.s32 %r61,%r53;
+ mov.s32 %r66,2;
+ mul.lo.s32 %r64,%r13,%r66;
+ mul.wide.s32 %addr,%r64,4;
+ add.u64 %addr,%addr,%d2;
+ ld.global.f32 %f67,[%addr];
+ mov.f32 %f68,%f67;
+ mov.s32 %r74,2;
+ mul.lo.s32 %r72,%r13,%r74;
+ mov.s32 %r75,1;
+ add.s32 %r71,%r72,%r75;
+ mul.wide.s32 %addr,%r71,4;
+ add.u64 %addr,%addr,%d2;
+ ld.global.f32 %f76,[%addr];
+ mov.f32 %f77,%f76;
+ mov.s32 %r78,0;
+ mov.s32 %r79,%r78;
+ mov.s32 %r81,%r36;
+ mov.f32 %f84,0f3F800000;
+ neg.f32 %f85,%f84;
+ mov.f32 %f86,%f85;
+ mov.s32 %r87,0;
+ mov.s32 %r88,%r87;
+ mov.s32 %r90,%r43;
+ mov.s32 %r91,0;
+ mov.s32 %r92,%r91;
+ mov.s32 %r93,0;
+ mov.s32 %r94,%r93;
+begin94:
+ mov.s32 %r97,2;
+ setp.lt.s32 %p,%r29,%r97;
+ @%p bra end94;
+begin97:
+ mov.s32 %r100,3;
+ setp.gt.s32 %p,%r29,%r100;
+ @%p bra end97;
+ mov.s32 %r101,2;
+ mov.s32 %r102,%r101;
+begin102:
+ mov.s32 %r105,3;
+ setp.ne.s32 %p,%r29,%r105;
+ @%p bra end102;
+ mov.s32 %r106,4;
+ mov.s32 %r102,%r106;
+end102:
+ mov.s32 %r109,1;
+ sub.s32 %r107,%r29,%r109;
+ mov.s32 %r79,%r107;
+ add.s32 %r110,%r43,%r52;
+ mov.s32 %r113,%r110;
+begin113:
+ mov.f32 %f117,0f3F000000;
+ setp.le.f32 %p,%f68,%f117;
+ @%p bra end113;
+ sub.s32 %r118,%r43,%r52;
+ mov.s32 %r113,%r118;
+end113:
+ mov.s32 %r121,0;
+ mov.s32 %r122,%r121;
+begin122:
+ mov.s32 %r125,3;
+ setp.ne.s32 %p,%r29,%r125;
+ @%p bra end122;
+ mov.s32 %r127,%r61;
+begin127:
+ mov.f32 %f131,0f3F000000;
+ setp.le.f32 %p,%f77,%f131;
+ @%p bra end127;
+ neg.s32 %r134,%r61;
+ mov.s32 %r127,%r134;
+end127:
+ add.s32 %r135,%r113,%r127;
+ mov.s32 %r113,%r135;
+begin137:
+ mov.s32 %r140,0;
+ setp.ge.s32 %p,%r113,%r140;
+ @%p bra end137;
+ mov.s32 %r141,1;
+ mov.s32 %r122,%r141;
+end137:
+begin141:
+ mov.s32 %r144,9;
+ setp.le.s32 %p,%r113,%r144;
+ @%p bra end141;
+ mov.s32 %r145,1;
+ mov.s32 %r122,%r145;
+end141:
+begin145:
+ mov.f32 %f151,0f3F800000;
+ sub.rn.f32 %f153,%f151,%f68;
+ mul.rn.f32 %f154,%f68,%f153;
+ mov.f32 %f156,0f3DB851EC;
+ setp.le.f32 %p,%f154,%f156;
+ @%p bra end145;
+ mov.s32 %r157,1;
+ mov.s32 %r122,%r157;
+end145:
+begin157:
+ mov.f32 %f163,0f3F800000;
+ sub.rn.f32 %f165,%f163,%f77;
+ mul.rn.f32 %f166,%f77,%f165;
+ mov.f32 %f168,0f3DB851EC;
+ setp.le.f32 %p,%f166,%f168;
+ @%p bra end157;
+ mov.s32 %r169,1;
+ mov.s32 %r122,%r169;
+end157:
+end122:
+begin169:
+ mov.s32 %r172,1;
+ setp.ne.s32 %p,%r122,%r172;
+ @%p bra end169;
+ mov.s32 %r175,1;
+ add.s32 %r173,%r79,%r175;
+ mov.s32 %r79,%r173;
+end169:
+ mov.s32 %r176,0;
+ mov.s32 %r177,%r176;
+begin177:
+ setp.ge.s32 %p,%r177,%r102;
+ @%p bra end177;
+ mov.f32 %f182,0f3F800000;
+ mov.f32 %f183,%f182;
+ mov.s32 %r185,%r43;
+ mov.s32 %r186,0;
+ mov.s32 %r187,%r186;
+ mov.s32 %r189,%r43;
+begin189:
+ mov.s32 %r194,1;
+ sub.s32 %r192,%r29,%r194;
+ setp.ge.s32 %p,%r187,%r192;
+ @%p bra end189;
+ mov.f32 %f196,%f68;
+ mov.s32 %r198,%r52;
+ mov.s32 %r201,1;
+ and.b32 %r199,%r177,%r201;
+ mov.s32 %r202,%r199;
+begin202:
+ mov.s32 %r205,1;
+ setp.ne.s32 %p,%r187,%r205;
+ @%p bra end202;
+ mov.f32 %f196,%f77;
+ mov.s32 %r198,%r61;
+ mov.s32 %r210,2;
+ div.s32 %r208,%r177,%r210;
+ mov.s32 %r202,%r208;
+begin210:
+ mov.s32 %r213,1;
+ setp.ne.s32 %p,%r122,%r213;
+ @%p bra end210;
+ mov.s32 %r217,1;
+ and.b32 %r215,%r177,%r217;
+ cvt.rn.f32.s32 %f218,%r215;
+ mov.f32 %f219,%f218;
+ mov.f32 %f224,0f3E800000;
+ sub.rn.f32 %f228,%f219,%f68;
+ mul.rn.f32 %f229,%f224,%f228;
+ mul.f32 %f230,%f229,0f3fb8aa3b;
+ ex2.approx.f32 %f230,%f230;
+ mul.rn.f32 %f232,%f230,%f77;
+ mov.f32 %f233,%f232;
+ mov.f32 %f239,0f3F800000;
+ sub.rn.f32 %f241,%f239,%f77;
+ add.rn.f32 %f243,%f241,%f233;
+ div.rn.f32 %f244,%f233,%f243;
+ mov.f32 %f196,%f244;
+end210:
+end202:
+begin244:
+ mov.s32 %r247,1;
+ setp.ne.s32 %p,%r202,%r247;
+ @%p bra end244;
+ sub.s32 %r248,%r185,%r198;
+ mov.s32 %r185,%r248;
+ mul.rn.f32 %f254,%f183,%f196;
+ mov.f32 %f183,%f254;
+end244:
+begin254:
+ mov.s32 %r257,0;
+ setp.ne.s32 %p,%r202,%r257;
+ @%p bra end254;
+ add.s32 %r258,%r185,%r198;
+ mov.s32 %r185,%r258;
+ mov.f32 %f265,0f3F800000;
+ sub.rn.f32 %f267,%f265,%f196;
+ mul.rn.f32 %f268,%f183,%f267;
+ mov.f32 %f183,%f268;
+end254:
+begin268:
+ mov.s32 %r271,0;
+ setp.ne.s32 %p,%r187,%r271;
+ @%p bra end268;
+ mov.s32 %r189,%r185;
+end268:
+ mov.s32 %r275,1;
+ add.s32 %r273,%r187,%r275;
+ mov.s32 %r187,%r273;
+ bra begin189;
+end189:
+begin275:
+ mov.s32 %r278,0;
+ setp.lt.s32 %p,%r185,%r278;
+ @%p bra end275;
+begin278:
+ mov.s32 %r281,10;
+ setp.ge.s32 %p,%r185,%r281;
+ @%p bra end278;
+begin281:
+ setp.ne.s32 %p,%r185,%r36;
+ @%p bra end281;
+ mov.s32 %r285,1;
+ mov.s32 %r88,%r285;
+end281:
+begin285:
+ setp.le.f32 %p,%f183,%f86;
+ @%p bra end285;
+ mov.s32 %r81,%r185;
+ mov.f32 %f86,%f183;
+ mov.s32 %r90,%r189;
+ mov.s32 %r92,%r177;
+end285:
+ mov.s32 %r295,1;
+ add.s32 %r293,%r94,%r295;
+ mov.s32 %r94,%r293;
+end278:
+end275:
+ mov.s32 %r298,1;
+ add.s32 %r296,%r177,%r298;
+ mov.s32 %r177,%r296;
+ bra begin177;
+end177:
+end97:
+end94:
+ mov.s32 %r300,%r81;
+begin300:
+ mov.s32 %r303,1;
+ setp.ne.s32 %p,%r88,%r303;
+ @%p bra end300;
+ mov.s32 %r300,%r36;
+end300:
+ cvt.rn.f32.s32 %f310,%r300;
+ mul.wide.s32 %addr,%r20,4;
+ add.u64 %addr,%addr,%d4;
+ st.global.f32 [%addr],%f310;
+ mov.s32 %r316,1;
+ add.s32 %r314,%r20,%r316;
+ cvt.rn.f32.s32 %f319,%r81;
+ mul.wide.s32 %addr,%r314,4;
+ add.u64 %addr,%addr,%d4;
+ st.global.f32 [%addr],%f319;
+ mov.s32 %r325,2;
+ add.s32 %r323,%r20,%r325;
+ cvt.rn.f32.s32 %f328,%r90;
+ mul.wide.s32 %addr,%r323,4;
+ add.u64 %addr,%addr,%d4;
+ st.global.f32 [%addr],%f328;
+ mov.s32 %r334,3;
+ add.s32 %r332,%r20,%r334;
+ cvt.rn.f32.s32 %f337,%r92;
+ mul.wide.s32 %addr,%r332,4;
+ add.u64 %addr,%addr,%d4;
+ st.global.f32 [%addr],%f337;
+ mov.s32 %r343,4;
+ add.s32 %r341,%r20,%r343;
+ cvt.rn.f32.s32 %f346,%r79;
+ mul.wide.s32 %addr,%r341,4;
+ add.u64 %addr,%addr,%d4;
+ st.global.f32 [%addr],%f346;
+ mov.s32 %r352,5;
+ add.s32 %r350,%r20,%r352;
+ cvt.rn.f32.s32 %f355,%r88;
+ mul.wide.s32 %addr,%r350,4;
+ add.u64 %addr,%addr,%d4;
+ st.global.f32 [%addr],%f355;
+ mov.s32 %r361,6;
+ add.s32 %r359,%r20,%r361;
+ mul.wide.s32 %addr,%r359,4;
+ add.u64 %addr,%addr,%d4;
+ st.global.f32 [%addr],%f86;
+ mov.s32 %r368,7;
+ add.s32 %r366,%r20,%r368;
+ cvt.rn.f32.s32 %f371,%r94;
+ mul.wide.s32 %addr,%r366,4;
+ add.u64 %addr,%addr,%d4;
+ st.global.f32 [%addr],%f371;
+end13:
+    ret;
+}
+.visible .entry scope(.param .b64 arg0,.param .b64 arg1,.param .b64 arg2,.param .b64 arg3) {
+.reg .pred %p;
+.reg .b32 %a,%b,%r<122>;
+.reg .b64 %addr,%d<122>;
+.reg .f32 %f<122>;
+.shared .align 4 .b8 tile[4096];
+ ld.param.b64 %addr,[arg0];
+ mov.u64 %d1,%addr;
+ ld.param.b64 %addr,[arg1];
+ mov.u64 %d2,%addr;
+ ld.param.b64 %addr,[arg2];
+ cvt.s32.s64 %r3,%addr;
+ ld.param.b64 %addr,[arg3];
+ cvt.s32.s64 %r4,%addr;
+ mov.u32 %r7,%ctaid.x;
+ mov.s32 %r9,256;
+ mul.lo.s32 %r6,%r7,%r9;
+ mov.u32 %r10,%tid.x;
+ add.s32 %r5,%r6,%r10;
+ mov.s32 %r12,%r5;
+begin12:
+ setp.ge.s32 %p,%r12,%r4;
+ @%p bra end12;
+ mov.s32 %r18,480;
+ div.s32 %r16,%r12,%r18;
+ mov.s32 %r19,%r16;
+ mov.s32 %r23,480;
+ rem.s32 %r21,%r12,%r23;
+ mov.s32 %r24,4;
+ div.s32 %r20,%r21,%r24;
+ mov.s32 %r25,%r20;
+ mov.s32 %r27,3;
+ mov.s32 %r30,4;
+ rem.s32 %r28,%r12,%r30;
+ add.s32 %r26,%r27,%r28;
+ mov.s32 %r31,%r26;
+ mov.s32 %r32,0;
+ mov.s32 %r33,%r32;
+begin33:
+ add.s32 %r35,%r25,%r31;
+ mov.s32 %r38,120;
+ setp.gt.s32 %p,%r35,%r38;
+ @%p bra end33;
+ mov.s32 %r39,0;
+ mov.s32 %r40,%r39;
+ mov.s32 %r44,241;
+ mul.lo.s32 %r42,%r3,%r44;
+ mov.s32 %r47,773;
+ mul.lo.s32 %r45,%r31,%r47;
+ add.s32 %r41,%r42,%r45;
+ mov.s32 %r48,%r41;
+ mov.s32 %r49,0;
+ mov.s32 %r50,%r49;
+begin50:
+ setp.ge.s32 %p,%r40,%r31;
+ @%p bra end50;
+ mov.s32 %r60,120;
+ mul.lo.s32 %r58,%r19,%r60;
+ add.s32 %r57,%r58,%r25;
+ add.s32 %r56,%r57,%r40;
+ mul.wide.s32 %addr,%r56,1;
+ add.u64 %addr,%addr,%d1;
+ ld.global.u8 %r54,[%addr];
+ mov.s32 %r64,%r54;
+begin64:
+ mov.s32 %r67,65;
+ setp.lt.s32 %p,%r64,%r67;
+ @%p bra end64;
+begin67:
+ mov.s32 %r70,90;
+ setp.gt.s32 %p,%r64,%r70;
+ @%p bra end67;
+ mov.s32 %r73,32;
+ add.s32 %r71,%r64,%r73;
+ mov.s32 %r64,%r71;
+end67:
+end64:
+begin73:
+ mov.s32 %r76,48;
+ setp.lt.s32 %p,%r64,%r76;
+ @%p bra end73;
+begin76:
+ mov.s32 %r79,57;
+ setp.gt.s32 %p,%r64,%r79;
+ @%p bra end76;
+ mov.s32 %r80,35;
+ mov.s32 %r64,%r80;
+end76:
+end73:
+begin80:
+ mov.s32 %r83,32;
+ setp.le.s32 %p,%r64,%r83;
+ @%p bra end80;
+ mov.s32 %r84,1;
+ mov.s32 %r50,%r84;
+end80:
+ mov.s32 %r89,257;
+ mul.lo.s32 %r87,%r48,%r89;
+ add.s32 %r86,%r87,%r64;
+ mov.s32 %r91,16777215;
+ and.b32 %r85,%r86,%r91;
+ mov.s32 %r48,%r85;
+ mov.s32 %r94,1;
+ add.s32 %r92,%r40,%r94;
+ mov.s32 %r40,%r92;
+ bra begin50;
+end50:
+begin94:
+ mov.s32 %r97,1;
+ setp.ne.s32 %p,%r50,%r97;
+ @%p bra end94;
+ mov.s32 %r103,8192;
+ div.s32 %r101,%r48,%r103;
+ xor.b32 %r99,%r48,%r101;
+ mov.s32 %r104,439;
+ mul.lo.s32 %r98,%r99,%r104;
+ mov.s32 %r48,%r98;
+ mov.s32 %r106,524304;
+ mov.s32 %r112,65536;
+ div.s32 %r110,%r48,%r112;
+ xor.b32 %r108,%r48,%r110;
+ mov.s32 %r113,131071;
+ and.b32 %r107,%r108,%r113;
+ add.s32 %r105,%r106,%r107;
+ mov.s32 %r33,%r105;
+end94:
+end33:
+ cvt.rn.f32.s32 %f119,%r33;
+ mul.wide.s32 %addr,%r12,4;
+ add.u64 %addr,%addr,%d2;
+ st.global.f32 [%addr],%f119;
+end12:
+    ret;
+}
+.visible .entry locate(.param .b64 arg0,.param .b64 arg1,.param .b64 arg2,.param .b64 arg3) {
+.reg .pred %p;
+.reg .b32 %a,%b,%r<67>;
+.reg .b64 %addr,%d<67>;
+.reg .f32 %f<67>;
+.shared .align 4 .b8 tile[4096];
+ ld.param.b64 %addr,[arg0];
+ mov.u64 %d1,%addr;
+ ld.param.b64 %addr,[arg1];
+ mov.u64 %d2,%addr;
+ ld.param.b64 %addr,[arg2];
+ mov.u64 %d3,%addr;
+ ld.param.b64 %addr,[arg3];
+ cvt.s32.s64 %r4,%addr;
+ mov.u32 %r7,%ctaid.x;
+ mov.s32 %r9,256;
+ mul.lo.s32 %r6,%r7,%r9;
+ mov.u32 %r10,%tid.x;
+ add.s32 %r5,%r6,%r10;
+ mov.s32 %r12,%r5;
+begin12:
+ setp.ge.s32 %p,%r12,%r4;
+ @%p bra end12;
+ mov.s32 %r16,0;
+ mov.s32 %r17,%r16;
+ mov.f32 %f19,0f00000000;
+ mov.f32 %f20,%f19;
+begin20:
+ mov.s32 %r23,480;
+ setp.ge.s32 %p,%r17,%r23;
+ @%p bra end20;
+ mov.s32 %r30,480;
+ mul.lo.s32 %r28,%r12,%r30;
+ add.s32 %r27,%r28,%r17;
+ mul.wide.s32 %addr,%r27,4;
+ add.u64 %addr,%addr,%d1;
+ ld.global.f32 %f32,[%addr];
+ cvt.rzi.s32.f32 %r24,%f32;
+ mov.s32 %r34,%r24;
+begin34:
+ mov.s32 %r37,0;
+ setp.le.s32 %p,%r34,%r37;
+ @%p bra end34;
+ mov.f32 %f39,0f3ECCCCCD;
+ mov.f32 %f40,%f39;
+begin40:
+ mov.s32 %r43,364;
+ setp.lt.s32 %p,%r17,%r43;
+ @%p bra end40;
+ mov.f32 %f45,0f3F800000;
+ mov.f32 %f40,%f45;
+end40:
+ mul.wide.s32 %addr,%r34,4;
+ add.u64 %addr,%addr,%d2;
+ ld.global.f32 %f53,[%addr];
+ mul.rn.f32 %f54,%f40,%f53;
+ add.rn.f32 %f55,%f20,%f54;
+ mov.f32 %f20,%f55;
+end34:
+ mov.s32 %r58,1;
+ add.s32 %r56,%r17,%r58;
+ mov.s32 %r17,%r56;
+ bra begin20;
+end20:
+ mul.f32 %f64,%f20,0fbfb8aa3b;
+ ex2.approx.f32 %f64,%f64;
+ add.f32 %f64,%f64,0f3f800000;
+ rcp.rn.f32 %f64,%f64;
+ mul.wide.s32 %addr,%r12,4;
+ add.u64 %addr,%addr,%d3;
+ st.global.f32 [%addr],%f64;
+end12:
+    ret;
+}
+.visible .entry teach(.param .b64 arg0,.param .b64 arg1,.param .b64 arg2,.param .b64 arg3,.param .b64 arg4) {
+.reg .pred %p;
+.reg .b32 %a,%b,%r<61>;
+.reg .b64 %addr,%d<61>;
+.reg .f32 %f<61>;
+.shared .align 4 .b8 tile[4096];
+ ld.param.b64 %addr,[arg0];
+ mov.u64 %d1,%addr;
+ ld.param.b64 %addr,[arg1];
+ mov.u64 %d2,%addr;
+ ld.param.b64 %addr,[arg2];
+ mov.u64 %d3,%addr;
+ ld.param.b64 %addr,[arg3];
+ mov.u64 %d4,%addr;
+ ld.param.b64 %addr,[arg4];
+ cvt.s32.s64 %r5,%addr;
+ mov.u32 %r8,%ctaid.x;
+ mov.s32 %r10,256;
+ mul.lo.s32 %r7,%r8,%r10;
+ mov.u32 %r11,%tid.x;
+ add.s32 %r6,%r7,%r11;
+ mov.s32 %r13,%r6;
+begin13:
+ setp.ge.s32 %p,%r13,%r5;
+ @%p bra end13;
+ mov.s32 %r19,480;
+ div.s32 %r17,%r13,%r19;
+ mov.s32 %r20,%r17;
+ mul.wide.s32 %addr,%r13,4;
+ add.u64 %addr,%addr,%d1;
+ ld.global.f32 %f25,[%addr];
+ cvt.rzi.s32.f32 %r21,%f25;
+ mov.s32 %r27,%r21;
+begin27:
+ mov.s32 %r30,0;
+ setp.le.s32 %p,%r27,%r30;
+ @%p bra end27;
+ mov.f32 %f32,0f3ECCCCCD;
+ mov.f32 %f33,%f32;
+begin33:
+ mov.s32 %r37,480;
+ rem.s32 %r35,%r13,%r37;
+ mov.s32 %r38,364;
+ setp.lt.s32 %p,%r35,%r38;
+ @%p bra end33;
+ mov.f32 %f40,0f3F800000;
+ mov.f32 %f33,%f40;
+end33:
+ mul.wide.s32 %addr,%r20,4;
+ add.u64 %addr,%addr,%d2;
+ ld.global.f32 %f50,[%addr];
+ mul.wide.s32 %addr,%r20,1;
+ add.u64 %addr,%addr,%d3;
+ ld.global.u8 %r52,[%addr];
+ cvt.rn.f32.s32 %f56,%r52;
+ sub.rn.f32 %f57,%f50,%f56;
+ mul.rn.f32 %f58,%f33,%f57;
+ mul.wide.s32 %addr,%r27,4;
+ add.u64 %addr,%addr,%d4;
+ atom.global.add.f32 %f59,[%addr],%f58;
+end27:
+end13:
+    ret;
+}
+.visible .entry inverse(.param .b64 arg0,.param .b64 arg1,.param .b64 arg2) {
+.reg .pred %p;
+.reg .b32 %a,%b,%r<50>;
+.reg .b64 %addr,%d<50>;
+.reg .f32 %f<50>;
+.shared .align 4 .b8 tile[4096];
+ ld.param.b64 %addr,[arg0];
+ mov.u64 %d1,%addr;
+ ld.param.b64 %addr,[arg1];
+ mov.u64 %d2,%addr;
+ ld.param.b64 %addr,[arg2];
+ cvt.s32.s64 %r3,%addr;
+ mov.u32 %r6,%ctaid.x;
+ mov.s32 %r8,256;
+ mul.lo.s32 %r5,%r6,%r8;
+ mov.u32 %r9,%tid.x;
+ add.s32 %r4,%r5,%r9;
+ mov.s32 %r11,%r4;
+begin11:
+ setp.ge.s32 %p,%r11,%r3;
+ @%p bra end11;
+ mov.s32 %r19,2;
+ div.s32 %r17,%r11,%r19;
+ mul.wide.s32 %addr,%r17,4;
+ add.u64 %addr,%addr,%d1;
+ ld.global.f32 %f20,[%addr];
+ mov.f32 %f21,%f20;
+ mul.wide.s32 %addr,%r11,4;
+ add.u64 %addr,%addr,%d2;
+ ld.global.f32 %f25,[%addr];
+ mov.f32 %f26,%f25;
+ mov.f32 %f34,0f3F800000;
+ sub.rn.f32 %f36,%f34,%f21;
+ mul.rn.f32 %f38,%f36,%f26;
+ mov.f32 %f43,0f3F800000;
+ sub.rn.f32 %f45,%f43,%f26;
+ mul.rn.f32 %f46,%f21,%f45;
+ add.rn.f32 %f47,%f38,%f46;
+ mul.wide.s32 %addr,%r11,4;
+ add.u64 %addr,%addr,%d2;
+ st.global.f32 [%addr],%f47;
+end11:
+    ret;
+}
+.visible .entry bindrole(.param .b64 arg0,.param .b64 arg1,.param .b64 arg2,.param .b64 arg3) {
+.reg .pred %p;
+.reg .b32 %a,%b,%r<209>;
+.reg .b64 %addr,%d<209>;
+.reg .f32 %f<209>;
+.shared .align 4 .b8 tile[4096];
+ ld.param.b64 %addr,[arg0];
+ mov.u64 %d1,%addr;
+ ld.param.b64 %addr,[arg1];
+ mov.u64 %d2,%addr;
+ ld.param.b64 %addr,[arg2];
+ mov.u64 %d3,%addr;
+ ld.param.b64 %addr,[arg3];
+ cvt.s32.s64 %r4,%addr;
+ mov.u32 %r7,%ctaid.x;
+ mov.s32 %r9,256;
+ mul.lo.s32 %r6,%r7,%r9;
+ mov.u32 %r10,%tid.x;
+ add.s32 %r5,%r6,%r10;
+ mov.s32 %r12,%r5;
+begin12:
+ setp.ge.s32 %p,%r12,%r4;
+ @%p bra end12;
+ mov.s32 %r18,120;
+ mul.lo.s32 %r16,%r12,%r18;
+ mov.s32 %r19,%r16;
+ mov.s32 %r26,8;
+ mul.lo.s32 %r24,%r12,%r26;
+ mov.s32 %r27,3;
+ add.s32 %r23,%r24,%r27;
+ mul.wide.s32 %addr,%r23,4;
+ add.u64 %addr,%addr,%d2;
+ ld.global.f32 %f28,[%addr];
+ cvt.rzi.s32.f32 %r20,%f28;
+ mov.s32 %r30,%r20;
+ mov.s32 %r33,1;
+ add.s32 %r31,%r30,%r33;
+ mov.s32 %r34,%r31;
+ mov.s32 %r35,120;
+ mov.s32 %r36,%r35;
+ mov.s32 %r37,120;
+ mov.s32 %r38,%r37;
+begin38:
+ mov.s32 %r41,120;
+ setp.ge.s32 %p,%r34,%r41;
+ @%p bra end38;
+ add.s32 %r44,%r19,%r34;
+ mul.wide.s32 %addr,%r44,1;
+ add.u64 %addr,%addr,%d1;
+ ld.global.u8 %r42,[%addr];
+ mov.s32 %r48,%r42;
+begin48:
+ mov.s32 %r51,46;
+ setp.ne.s32 %p,%r48,%r51;
+ @%p bra end48;
+begin51:
+ mov.s32 %r54,120;
+ setp.ge.s32 %p,%r36,%r54;
+ @%p bra end51;
+begin54:
+ mov.s32 %r57,120;
+ setp.ne.s32 %p,%r38,%r57;
+ @%p bra end54;
+ mov.s32 %r38,%r34;
+end54:
+end51:
+begin58:
+ mov.s32 %r61,120;
+ setp.ne.s32 %p,%r36,%r61;
+ @%p bra end58;
+ mov.s32 %r64,2;
+ add.s32 %r62,%r34,%r64;
+ mov.s32 %r36,%r62;
+end58:
+end48:
+ mov.s32 %r67,1;
+ add.s32 %r65,%r34,%r67;
+ mov.s32 %r34,%r65;
+ bra begin38;
+end38:
+ mov.s32 %r68,0;
+ mov.s32 %r69,%r68;
+ mov.s32 %r70,0;
+ mov.s32 %r71,%r70;
+begin71:
+ setp.ge.s32 %p,%r69,%r30;
+ @%p bra end71;
+ add.s32 %r77,%r19,%r69;
+ mul.wide.s32 %addr,%r77,1;
+ add.u64 %addr,%addr,%d1;
+ ld.global.u8 %r75,[%addr];
+ mov.s32 %r81,%r75;
+begin81:
+ mov.s32 %r84,65;
+ setp.lt.s32 %p,%r81,%r84;
+ @%p bra end81;
+begin84:
+ mov.s32 %r87,90;
+ setp.gt.s32 %p,%r81,%r87;
+ @%p bra end84;
+ mov.s32 %r90,1;
+ add.s32 %r88,%r69,%r90;
+ mov.s32 %r91,%r88;
+ mov.s32 %r92,1;
+ mov.s32 %r93,%r92;
+begin93:
+ setp.ge.s32 %p,%r91,%r30;
+ @%p bra end93;
+begin96:
+ mov.s32 %r99,1;
+ setp.ne.s32 %p,%r93,%r99;
+ @%p bra end96;
+ add.s32 %r102,%r19,%r91;
+ mul.wide.s32 %addr,%r102,1;
+ add.u64 %addr,%addr,%d1;
+ ld.global.u8 %r100,[%addr];
+ mov.s32 %r106,%r100;
+begin106:
+ mov.s32 %r109,97;
+ setp.ge.s32 %p,%r106,%r109;
+ @%p bra end106;
+ mov.s32 %r110,0;
+ mov.s32 %r93,%r110;
+end106:
+begin110:
+ mov.s32 %r113,122;
+ setp.le.s32 %p,%r106,%r113;
+ @%p bra end110;
+ mov.s32 %r114,0;
+ mov.s32 %r93,%r114;
+end110:
+end96:
+begin114:
+ mov.s32 %r117,1;
+ setp.ne.s32 %p,%r93,%r117;
+ @%p bra end114;
+ mov.s32 %r120,1;
+ add.s32 %r118,%r91,%r120;
+ mov.s32 %r91,%r118;
+end114:
+begin120:
+ mov.s32 %r123,0;
+ setp.ne.s32 %p,%r93,%r123;
+ @%p bra end120;
+ sub.s32 %r124,%r91,%r69;
+ mov.s32 %r127,%r124;
+begin127:
+ mov.s32 %r130,2;
+ setp.lt.s32 %p,%r127,%r130;
+ @%p bra end127;
+begin130:
+ mov.s32 %r133,9;
+ setp.gt.s32 %p,%r127,%r133;
+ @%p bra end130;
+ mov.s32 %r135,%r36;
+begin135:
+ add.s32 %r137,%r135,%r127;
+ setp.gt.s32 %p,%r137,%r38;
+ @%p bra end135;
+ mov.s32 %r141,0;
+ mov.s32 %r142,%r141;
+ mov.s32 %r143,1;
+ mov.s32 %r144,%r143;
+begin144:
+ setp.ge.s32 %p,%r142,%r127;
+ @%p bra end144;
+begin147:
+ add.s32 %r152,%r19,%r69;
+ add.s32 %r151,%r152,%r142;
+ mul.wide.s32 %addr,%r151,1;
+ add.u64 %addr,%addr,%d1;
+ ld.global.u8 %r149,[%addr];
+ add.s32 %r160,%r19,%r135;
+ add.s32 %r159,%r160,%r142;
+ mul.wide.s32 %addr,%r159,1;
+ add.u64 %addr,%addr,%d1;
+ ld.global.u8 %r157,[%addr];
+ setp.eq.s32 %p,%r149,%r157;
+ @%p bra end147;
+ mov.s32 %r165,0;
+ mov.s32 %r144,%r165;
+end147:
+ mov.s32 %r168,1;
+ add.s32 %r166,%r142,%r168;
+ mov.s32 %r142,%r166;
+ bra begin144;
+end144:
+begin168:
+ mov.s32 %r171,1;
+ setp.ne.s32 %p,%r144,%r171;
+ @%p bra end168;
+ mov.s32 %r172,1;
+ mov.s32 %r71,%r172;
+begin172:
+ setp.ne.s32 %p,%r135,%r36;
+ @%p bra end172;
+ mov.s32 %r176,2;
+ mov.s32 %r71,%r176;
+end172:
+end168:
+ mov.s32 %r179,1;
+ add.s32 %r177,%r135,%r179;
+ mov.s32 %r135,%r177;
+ bra begin135;
+end135:
+end130:
+end127:
+ mov.s32 %r91,%r30;
+end120:
+ bra begin93;
+end93:
+end84:
+end81:
+ mov.s32 %r183,1;
+ add.s32 %r181,%r69,%r183;
+ mov.s32 %r69,%r181;
+ bra begin71;
+end71:
+begin183:
+ mov.s32 %r186,0;
+ setp.le.s32 %p,%r71,%r186;
+ @%p bra end183;
+ mov.s32 %r187,0;
+ mov.s32 %r188,%r187;
+begin188:
+ mov.s32 %r191,20;
+ setp.ge.s32 %p,%r188,%r191;
+ @%p bra end188;
+ mov.s32 %r197,480;
+ mul.lo.s32 %r195,%r12,%r197;
+ add.s32 %r194,%r195,%r188;
+ mov.s32 %r201,655375;
+ add.s32 %r200,%r201,%r71;
+ cvt.rn.f32.s32 %f203,%r200;
+ mul.wide.s32 %addr,%r194,4;
+ add.u64 %addr,%addr,%d3;
+ st.global.f32 [%addr],%f203;
+ mov.s32 %r207,1;
+ add.s32 %r205,%r188,%r207;
+ mov.s32 %r188,%r205;
+ bra begin188;
+end188:
+end183:
+end12:
+    ret;
+}
+.visible .entry lex(.param .b64 arg0,.param .b64 arg1,.param .b64 arg2,.param .b64 arg3,.param .b64 arg4) {
+.reg .pred %p;
+.reg .b32 %a,%b,%r<144>;
+.reg .b64 %addr,%d<144>;
+.reg .f32 %f<144>;
+.shared .align 4 .b8 tile[4096];
+ ld.param.b64 %addr,[arg0];
+ mov.u64 %d1,%addr;
+ ld.param.b64 %addr,[arg1];
+ mov.u64 %d2,%addr;
+ ld.param.b64 %addr,[arg2];
+ mov.u64 %d3,%addr;
+ ld.param.b64 %addr,[arg3];
+ cvt.s32.s64 %r4,%addr;
+ ld.param.b64 %addr,[arg4];
+ cvt.s32.s64 %r5,%addr;
+ mov.u32 %r8,%ctaid.x;
+ mov.s32 %r10,256;
+ mul.lo.s32 %r7,%r8,%r10;
+ mov.u32 %r11,%tid.x;
+ add.s32 %r6,%r7,%r11;
+ mov.s32 %r13,%r6;
+begin13:
+ setp.ge.s32 %p,%r13,%r5;
+ @%p bra end13;
+ mov.s32 %r19,120;
+ rem.s32 %r17,%r13,%r19;
+ mov.s32 %r20,%r17;
+ mov.s32 %r21,1;
+ mov.s32 %r22,%r21;
+ mov.s32 %r23,0;
+ mov.s32 %r24,%r23;
+ mul.wide.s32 %addr,%r13,1;
+ add.u64 %addr,%addr,%d1;
+ ld.global.u8 %r25,[%addr];
+ mov.s32 %r29,%r25;
+begin29:
+ mov.s32 %r32,65;
+ setp.ge.s32 %p,%r29,%r32;
+ @%p bra end29;
+ mov.s32 %r33,0;
+ mov.s32 %r22,%r33;
+end29:
+begin33:
+ mov.s32 %r36,0;
+ setp.le.s32 %p,%r20,%r36;
+ @%p bra end33;
+begin36:
+ mov.s32 %r42,1;
+ sub.s32 %r40,%r13,%r42;
+ mul.wide.s32 %addr,%r40,1;
+ add.u64 %addr,%addr,%d1;
+ ld.global.u8 %r38,[%addr];
+ mov.s32 %r44,65;
+ setp.lt.s32 %p,%r38,%r44;
+ @%p bra end36;
+ mov.s32 %r45,0;
+ mov.s32 %r22,%r45;
+end36:
+end33:
+begin45:
+ mov.s32 %r48,1;
+ setp.ne.s32 %p,%r22,%r48;
+ @%p bra end45;
+ mov.s32 %r49,0;
+ mov.s32 %r50,%r49;
+begin50:
+ setp.ge.s32 %p,%r50,%r4;
+ @%p bra end50;
+ mov.s32 %r59,32;
+ mul.lo.s32 %r57,%r50,%r59;
+ mov.s32 %r60,1;
+ add.s32 %r56,%r57,%r60;
+ mul.wide.s32 %addr,%r56,1;
+ add.u64 %addr,%addr,%d2;
+ ld.global.u8 %r54,[%addr];
+ mov.s32 %r62,%r54;
+begin62:
+ add.s32 %r64,%r20,%r62;
+ mov.s32 %r67,120;
+ setp.gt.s32 %p,%r64,%r67;
+ @%p bra end62;
+ mov.s32 %r68,1;
+ mov.s32 %r69,%r68;
+begin69:
+ add.s32 %r71,%r20,%r62;
+ mov.s32 %r74,120;
+ setp.ge.s32 %p,%r71,%r74;
+ @%p bra end69;
+begin74:
+ add.s32 %r78,%r13,%r62;
+ mul.wide.s32 %addr,%r78,1;
+ add.u64 %addr,%addr,%d1;
+ ld.global.u8 %r76,[%addr];
+ mov.s32 %r82,65;
+ setp.lt.s32 %p,%r76,%r82;
+ @%p bra end74;
+ mov.s32 %r83,0;
+ mov.s32 %r69,%r83;
+end74:
+end69:
+ mov.s32 %r84,0;
+ mov.s32 %r85,%r84;
+begin85:
+ setp.ge.s32 %p,%r85,%r62;
+ @%p bra end85;
+begin88:
+ mov.s32 %r91,1;
+ setp.ne.s32 %p,%r69,%r91;
+ @%p bra end88;
+ add.s32 %r94,%r13,%r85;
+ mul.wide.s32 %addr,%r94,1;
+ add.u64 %addr,%addr,%d1;
+ ld.global.u8 %r92,[%addr];
+ mov.s32 %r98,%r92;
+begin98:
+ mov.s32 %r101,65;
+ setp.lt.s32 %p,%r98,%r101;
+ @%p bra end98;
+begin101:
+ mov.s32 %r104,90;
+ setp.gt.s32 %p,%r98,%r104;
+ @%p bra end101;
+ mov.s32 %r107,32;
+ add.s32 %r105,%r98,%r107;
+ mov.s32 %r98,%r105;
+end101:
+end98:
+begin107:
+ mov.s32 %r116,32;
+ mul.lo.s32 %r114,%r50,%r116;
+ mov.s32 %r117,2;
+ add.s32 %r113,%r114,%r117;
+ add.s32 %r112,%r113,%r85;
+ mul.wide.s32 %addr,%r112,1;
+ add.u64 %addr,%addr,%d2;
+ ld.global.u8 %r110,[%addr];
+ setp.eq.s32 %p,%r98,%r110;
+ @%p bra end107;
+ mov.s32 %r120,0;
+ mov.s32 %r69,%r120;
+end107:
+end88:
+ mov.s32 %r123,1;
+ add.s32 %r121,%r85,%r123;
+ mov.s32 %r85,%r121;
+ bra begin85;
+end85:
+begin123:
+ mov.s32 %r126,1;
+ setp.ne.s32 %p,%r69,%r126;
+ @%p bra end123;
+ mov.s32 %r131,32;
+ mul.lo.s32 %r129,%r50,%r131;
+ mul.wide.s32 %addr,%r129,1;
+ add.u64 %addr,%addr,%d2;
+ ld.global.u8 %r127,[%addr];
+ mov.s32 %r24,%r127;
+end123:
+end62:
+ mov.s32 %r135,1;
+ add.s32 %r133,%r50,%r135;
+ mov.s32 %r50,%r133;
+ bra begin50;
+end50:
+end45:
+ cvt.rn.f32.s32 %f141,%r24;
+ mul.wide.s32 %addr,%r13,4;
+ add.u64 %addr,%addr,%d3;
+ st.global.f32 [%addr],%f141;
+end13:
+    ret;
+}
+.visible .entry witness(.param .b64 arg0,.param .b64 arg1,.param .b64 arg2,.param .b64 arg3,.param .b64 arg4,.param .b64 arg5) {
+.reg .pred %p;
+.reg .b32 %a,%b,%r<261>;
+.reg .b64 %addr,%d<261>;
+.reg .f32 %f<261>;
+.shared .align 4 .b8 tile[4096];
+ ld.param.b64 %addr,[arg0];
+ mov.u64 %d1,%addr;
+ ld.param.b64 %addr,[arg1];
+ mov.u64 %d2,%addr;
+ ld.param.b64 %addr,[arg2];
+ mov.u64 %d3,%addr;
+ ld.param.b64 %addr,[arg3];
+ mov.u64 %d4,%addr;
+ ld.param.b64 %addr,[arg4];
+ mov.u64 %d5,%addr;
+ ld.param.b64 %addr,[arg5];
+ cvt.s32.s64 %r6,%addr;
+ mov.u32 %r9,%ctaid.x;
+ mov.s32 %r11,256;
+ mul.lo.s32 %r8,%r9,%r11;
+ mov.u32 %r12,%tid.x;
+ add.s32 %r7,%r8,%r12;
+ mov.s32 %r14,%r7;
+begin14:
+ setp.ge.s32 %p,%r14,%r6;
+ @%p bra end14;
+ mov.s32 %r20,8;
+ mul.lo.s32 %r18,%r14,%r20;
+ mov.s32 %r21,%r18;
+ mov.s32 %r27,6;
+ add.s32 %r25,%r21,%r27;
+ mul.wide.s32 %addr,%r25,4;
+ add.u64 %addr,%addr,%d1;
+ ld.global.f32 %f28,[%addr];
+ cvt.rzi.s32.f32 %r22,%f28;
+ mov.s32 %r30,%r22;
+ mov.s32 %r36,3;
+ add.s32 %r34,%r21,%r36;
+ mul.wide.s32 %addr,%r34,4;
+ add.u64 %addr,%addr,%d1;
+ ld.global.f32 %f37,[%addr];
+ cvt.rzi.s32.f32 %r31,%f37;
+ mov.s32 %r39,%r31;
+ mov.s32 %r45,4;
+ add.s32 %r43,%r21,%r45;
+ mul.wide.s32 %addr,%r43,4;
+ add.u64 %addr,%addr,%d1;
+ ld.global.f32 %f46,[%addr];
+ cvt.rzi.s32.f32 %r40,%f46;
+ mov.s32 %r48,%r40;
+ mov.s32 %r54,5;
+ add.s32 %r52,%r21,%r54;
+ mul.wide.s32 %addr,%r52,4;
+ add.u64 %addr,%addr,%d1;
+ ld.global.f32 %f55,[%addr];
+ cvt.rzi.s32.f32 %r49,%f55;
+ mov.s32 %r57,%r49;
+ mov.s32 %r59,%r48;
+begin59:
+ mov.s32 %r62,3;
+ setp.ne.s32 %p,%r30,%r62;
+ @%p bra end59;
+ mov.s32 %r59,%r57;
+end59:
+ mov.s32 %r64,0;
+ mov.s32 %r65,%r64;
+ mov.s32 %r66,0;
+ mov.s32 %r67,%r66;
+ mov.s32 %r68,0;
+ mov.s32 %r69,%r68;
+ mov.s32 %r70,0;
+ mov.s32 %r71,%r70;
+ mov.s32 %r72,0;
+ mov.s32 %r73,%r72;
+ mov.s32 %r74,1;
+ mov.s32 %r75,%r74;
+begin75:
+ mov.s32 %r78,120;
+ setp.ge.s32 %p,%r67,%r78;
+ @%p bra end75;
+ mov.s32 %r85,120;
+ mul.lo.s32 %r83,%r14,%r85;
+ add.s32 %r82,%r83,%r67;
+ mul.wide.s32 %addr,%r82,4;
+ add.u64 %addr,%addr,%d2;
+ ld.global.f32 %f87,[%addr];
+ cvt.rzi.s32.f32 %r79,%f87;
+ mov.s32 %r89,%r79;
+begin89:
+ mov.s32 %r92,5;
+ setp.ne.s32 %p,%r89,%r92;
+ @%p bra end89;
+ mov.s32 %r93,0;
+ mov.s32 %r75,%r93;
+end89:
+begin93:
+ setp.le.s32 %p,%r67,%r39;
+ @%p bra end93;
+begin96:
+ mov.s32 %r99,6;
+ setp.lt.s32 %p,%r89,%r99;
+ @%p bra end96;
+ mov.s32 %r102,1;
+ add.s32 %r100,%r65,%r102;
+ mov.s32 %r65,%r100;
+ mov.s32 %r105,5;
+ sub.s32 %r103,%r89,%r105;
+ mov.s32 %r89,%r103;
+end96:
+end93:
+begin105:
+ setp.le.s32 %p,%r67,%r39;
+ @%p bra end105;
+begin108:
+ mov.s32 %r111,1;
+ setp.lt.s32 %p,%r89,%r111;
+ @%p bra end108;
+begin111:
+ mov.s32 %r114,2;
+ setp.gt.s32 %p,%r89,%r114;
+ @%p bra end111;
+begin114:
+ mov.s32 %r117,0;
+ setp.ne.s32 %p,%r69,%r117;
+ @%p bra end114;
+ mov.s32 %r120,1;
+ sub.s32 %r118,%r89,%r120;
+ mov.s32 %r71,%r118;
+end114:
+begin120:
+ mov.s32 %r123,1;
+ setp.ne.s32 %p,%r69,%r123;
+ @%p bra end120;
+ mov.s32 %r127,2;
+ mov.s32 %r130,1;
+ sub.s32 %r128,%r89,%r130;
+ mul.lo.s32 %r126,%r127,%r128;
+ add.s32 %r124,%r71,%r126;
+ mov.s32 %r71,%r124;
+end120:
+ mov.s32 %r133,1;
+ add.s32 %r131,%r69,%r133;
+ mov.s32 %r69,%r131;
+end111:
+end108:
+end105:
+begin133:
+ setp.le.s32 %p,%r67,%r59;
+ @%p bra end133;
+begin136:
+ mov.s32 %r139,3;
+ setp.lt.s32 %p,%r89,%r139;
+ @%p bra end136;
+begin139:
+ mov.s32 %r142,4;
+ setp.gt.s32 %p,%r89,%r142;
+ @%p bra end139;
+begin142:
+ mov.s32 %r145,0;
+ setp.le.s32 %p,%r73,%r145;
+ @%p bra end142;
+begin145:
+ setp.eq.s32 %p,%r89,%r73;
+ @%p bra end145;
+ mov.s32 %r149,0;
+ mov.s32 %r75,%r149;
+end145:
+end142:
+ mov.s32 %r73,%r89;
+end139:
+end136:
+end133:
+ mov.s32 %r153,1;
+ add.s32 %r151,%r67,%r153;
+ mov.s32 %r67,%r151;
+ bra begin75;
+end75:
+begin153:
+ mov.s32 %r156,0;
+ setp.le.s32 %p,%r65,%r156;
+ @%p bra end153;
+begin156:
+ setp.eq.s32 %p,%r65,%r69;
+ @%p bra end156;
+ mov.s32 %r160,0;
+ mov.s32 %r75,%r160;
+end156:
+begin160:
+ mov.s32 %r163,0;
+ setp.eq.s32 %p,%r73,%r163;
+ @%p bra end160;
+ mov.s32 %r164,0;
+ mov.s32 %r75,%r164;
+end160:
+ mov.s32 %r170,480;
+ mul.lo.s32 %r168,%r14,%r170;
+ mul.wide.s32 %addr,%r168,4;
+ add.u64 %addr,%addr,%d5;
+ ld.global.f32 %f171,[%addr];
+ cvt.rzi.s32.f32 %r165,%f171;
+ mov.s32 %r173,%r165;
+begin173:
+ mov.s32 %r176,655376;
+ setp.ne.s32 %p,%r173,%r176;
+ @%p bra end173;
+ mov.s32 %r177,4;
+ mov.s32 %r73,%r177;
+end173:
+begin177:
+ mov.s32 %r180,655377;
+ setp.ne.s32 %p,%r173,%r180;
+ @%p bra end177;
+ mov.s32 %r181,3;
+ mov.s32 %r73,%r181;
+end177:
+end153:
+begin181:
+ mov.s32 %r184,0;
+ setp.ne.s32 %p,%r73,%r184;
+ @%p bra end181;
+ mov.s32 %r185,0;
+ mov.s32 %r75,%r185;
+end181:
+begin185:
+ mov.s32 %r190,1;
+ sub.s32 %r188,%r30,%r190;
+ setp.eq.s32 %p,%r69,%r188;
+ @%p bra end185;
+ mov.s32 %r191,0;
+ mov.s32 %r75,%r191;
+end185:
+ mov.s32 %r192,0;
+ mov.s32 %r193,%r192;
+begin193:
+ mov.s32 %r199,2;
+ mul.lo.s32 %r197,%r14,%r199;
+ mul.wide.s32 %addr,%r197,4;
+ add.u64 %addr,%addr,%d4;
+ ld.global.f32 %f200,[%addr];
+ mov.f32 %f202,0f3F000000;
+ setp.le.f32 %p,%f200,%f202;
+ @%p bra end193;
+ mov.s32 %r203,1;
+ mov.s32 %r193,%r203;
+end193:
+begin203:
+ mov.s32 %r206,3;
+ setp.ne.s32 %p,%r30,%r206;
+ @%p bra end203;
+begin206:
+ mov.s32 %r213,2;
+ mul.lo.s32 %r211,%r14,%r213;
+ mov.s32 %r214,1;
+ add.s32 %r210,%r211,%r214;
+ mul.wide.s32 %addr,%r210,4;
+ add.u64 %addr,%addr,%d4;
+ ld.global.f32 %f215,[%addr];
+ mov.f32 %f217,0f3F000000;
+ setp.le.f32 %p,%f215,%f217;
+ @%p bra end206;
+ mov.s32 %r220,2;
+ add.s32 %r218,%r193,%r220;
+ mov.s32 %r193,%r218;
+end206:
+end203:
+begin220:
+ setp.eq.s32 %p,%r71,%r193;
+ @%p bra end220;
+ mov.s32 %r224,0;
+ mov.s32 %r75,%r224;
+end220:
+begin224:
+ mov.s32 %r227,3;
+ setp.ne.s32 %p,%r73,%r227;
+ @%p bra end224;
+begin227:
+ mov.s32 %r230,2;
+ setp.ne.s32 %p,%r30,%r230;
+ @%p bra end227;
+ mov.s32 %r232,1;
+ sub.s32 %r231,%r232,%r71;
+ mov.s32 %r71,%r231;
+end227:
+begin233:
+ mov.s32 %r236,3;
+ setp.ne.s32 %p,%r30,%r236;
+ @%p bra end233;
+ mov.s32 %r238,3;
+ sub.s32 %r237,%r238,%r71;
+ mov.s32 %r71,%r237;
+end233:
+end224:
+ mov.s32 %r244,2;
+ mul.lo.s32 %r242,%r14,%r244;
+ cvt.rn.f32.s32 %f247,%r75;
+ mul.wide.s32 %addr,%r242,4;
+ add.u64 %addr,%addr,%d3;
+ st.global.f32 [%addr],%f247;
+ mov.s32 %r254,2;
+ mul.lo.s32 %r252,%r14,%r254;
+ mov.s32 %r255,1;
+ add.s32 %r251,%r252,%r255;
+ cvt.rn.f32.s32 %f258,%r71;
+ mul.wide.s32 %addr,%r251,4;
+ add.u64 %addr,%addr,%d3;
+ st.global.f32 [%addr],%f258;
+end14:
+    ret;
+}
+.visible .entry selecttrace(.param .b64 arg0,.param .b64 arg1,.param .b64 arg2,.param .b64 arg3,.param .b64 arg4,.param .b64 arg5) {
+.reg .pred %p;
+.reg .b32 %a,%b,%r<249>;
+.reg .b64 %addr,%d<249>;
+.reg .f32 %f<249>;
+.shared .align 4 .b8 tile[4096];
+ ld.param.b64 %addr,[arg0];
+ mov.u64 %d1,%addr;
+ ld.param.b64 %addr,[arg1];
+ mov.u64 %d2,%addr;
+ ld.param.b64 %addr,[arg2];
+ mov.u64 %d3,%addr;
+ ld.param.b64 %addr,[arg3];
+ mov.u64 %d4,%addr;
+ ld.param.b64 %addr,[arg4];
+ mov.u64 %d5,%addr;
+ ld.param.b64 %addr,[arg5];
+ cvt.s32.s64 %r6,%addr;
+ mov.u32 %r9,%ctaid.x;
+ mov.s32 %r11,256;
+ mul.lo.s32 %r8,%r9,%r11;
+ mov.u32 %r12,%tid.x;
+ add.s32 %r7,%r8,%r12;
+ mov.s32 %r14,%r7;
+begin14:
+ setp.ge.s32 %p,%r14,%r6;
+ @%p bra end14;
+ mov.s32 %r20,8;
+ mul.lo.s32 %r18,%r14,%r20;
+ mov.s32 %r21,%r18;
+ mov.s32 %r27,6;
+ add.s32 %r25,%r21,%r27;
+ mul.wide.s32 %addr,%r25,4;
+ add.u64 %addr,%addr,%d1;
+ ld.global.f32 %f28,[%addr];
+ cvt.rzi.s32.f32 %r22,%f28;
+ mov.s32 %r30,%r22;
+ mul.wide.s32 %addr,%r21,4;
+ add.u64 %addr,%addr,%d1;
+ ld.global.f32 %f35,[%addr];
+ cvt.rzi.s32.f32 %r31,%f35;
+ mov.s32 %r37,%r31;
+ mov.s32 %r43,1;
+ add.s32 %r41,%r21,%r43;
+ mul.wide.s32 %addr,%r41,4;
+ add.u64 %addr,%addr,%d1;
+ ld.global.f32 %f44,[%addr];
+ cvt.rzi.s32.f32 %r38,%f44;
+ mov.s32 %r46,%r38;
+ mov.s32 %r52,2;
+ add.s32 %r50,%r21,%r52;
+ mul.wide.s32 %addr,%r50,4;
+ add.u64 %addr,%addr,%d1;
+ ld.global.f32 %f53,[%addr];
+ cvt.rzi.s32.f32 %r47,%f53;
+ mov.s32 %r55,%r47;
+ mul.wide.s32 %addr,%r21,4;
+ add.u64 %addr,%addr,%d3;
+ ld.global.f32 %f60,[%addr];
+ cvt.rzi.s32.f32 %r56,%f60;
+ mov.s32 %r62,%r56;
+ mov.s32 %r68,3;
+ add.s32 %r66,%r21,%r68;
+ mul.wide.s32 %addr,%r66,4;
+ add.u64 %addr,%addr,%d4;
+ ld.global.f32 %f69,[%addr];
+ cvt.rzi.s32.f32 %r63,%f69;
+ mov.s32 %r71,%r63;
+ mov.s32 %r73,%r62;
+ mov.s32 %r74,2;
+ mov.s32 %r75,%r74;
+begin75:
+ mov.s32 %r78,3;
+ setp.ne.s32 %p,%r30,%r78;
+ @%p bra end75;
+ mov.s32 %r79,4;
+ mov.s32 %r75,%r79;
+end75:
+ mov.s32 %r85,2;
+ mul.lo.s32 %r83,%r14,%r85;
+ mul.wide.s32 %addr,%r83,4;
+ add.u64 %addr,%addr,%d2;
+ ld.global.f32 %f86,[%addr];
+ cvt.rzi.s32.f32 %r80,%f86;
+ mov.s32 %r88,%r80;
+ mov.s32 %r95,2;
+ mul.lo.s32 %r93,%r14,%r95;
+ mov.s32 %r96,1;
+ add.s32 %r92,%r93,%r96;
+ mul.wide.s32 %addr,%r92,4;
+ add.u64 %addr,%addr,%d2;
+ ld.global.f32 %f97,[%addr];
+ cvt.rzi.s32.f32 %r89,%f97;
+ mov.s32 %r99,%r89;
+ mov.s32 %r100,0;
+ mov.s32 %r101,%r100;
+ mov.s32 %r103,1;
+ neg.s32 %r104,%r103;
+ mov.s32 %r105,%r104;
+ mov.s32 %r107,1;
+ neg.s32 %r108,%r107;
+ mov.s32 %r109,%r108;
+ mov.s32 %r111,1;
+ neg.s32 %r112,%r111;
+ mov.s32 %r113,%r112;
+ mov.s32 %r114,0;
+ mov.s32 %r115,%r114;
+begin115:
+ setp.ge.s32 %p,%r101,%r75;
+ @%p bra end115;
+ mov.s32 %r123,1;
+ mov.s32 %r125,2;
+ mov.s32 %r128,1;
+ and.b32 %r126,%r101,%r128;
+ mul.lo.s32 %r124,%r125,%r126;
+ sub.s32 %r122,%r123,%r124;
+ mul.lo.s32 %r121,%r122,%r46;
+ add.s32 %r119,%r37,%r121;
+ mov.s32 %r130,%r119;
+ mov.s32 %r135,1;
+ mov.s32 %r137,2;
+ mov.s32 %r140,2;
+ div.s32 %r138,%r101,%r140;
+ mul.lo.s32 %r136,%r137,%r138;
+ sub.s32 %r134,%r135,%r136;
+ mul.lo.s32 %r133,%r134,%r55;
+ add.s32 %r131,%r130,%r133;
+ mov.s32 %r142,%r131;
+ mov.s32 %r144,1;
+ neg.s32 %r145,%r144;
+ mov.s32 %r146,%r145;
+begin146:
+ setp.ne.s32 %p,%r142,%r62;
+ @%p bra end146;
+ mov.s32 %r150,1;
+ mov.s32 %r146,%r150;
+begin150:
+ setp.ne.s32 %p,%r101,%r71;
+ @%p bra end150;
+ mov.s32 %r154,2;
+ mov.s32 %r146,%r154;
+end150:
+begin154:
+ mov.s32 %r162,3;
+ add.s32 %r160,%r21,%r162;
+ mul.wide.s32 %addr,%r160,4;
+ add.u64 %addr,%addr,%d3;
+ ld.global.f32 %f163,[%addr];
+ cvt.rzi.s32.f32 %r157,%f163;
+ setp.ne.s32 %p,%r101,%r157;
+ @%p bra end154;
+ mov.s32 %r165,3;
+ mov.s32 %r146,%r165;
+end154:
+end146:
+begin165:
+ mov.s32 %r168,1;
+ setp.ne.s32 %p,%r88,%r168;
+ @%p bra end165;
+begin168:
+ setp.ne.s32 %p,%r101,%r99;
+ @%p bra end168;
+begin171:
+ mov.s32 %r174,0;
+ setp.lt.s32 %p,%r130,%r174;
+ @%p bra end171;
+begin174:
+ mov.s32 %r177,0;
+ setp.lt.s32 %p,%r142,%r177;
+ @%p bra end174;
+begin177:
+ mov.s32 %r180,9;
+ setp.gt.s32 %p,%r142,%r180;
+ @%p bra end177;
+ mov.s32 %r181,4;
+ mov.s32 %r146,%r181;
+end177:
+end174:
+end171:
+end168:
+end165:
+begin181:
+ setp.le.s32 %p,%r146,%r105;
+ @%p bra end181;
+ mov.s32 %r109,%r101;
+ mov.s32 %r105,%r146;
+ mov.s32 %r73,%r142;
+ mov.s32 %r113,%r130;
+end181:
+ mov.s32 %r191,1;
+ add.s32 %r189,%r101,%r191;
+ mov.s32 %r101,%r189;
+ bra begin115;
+end115:
+begin191:
+ mov.s32 %r194,4;
+ setp.ne.s32 %p,%r105,%r194;
+ @%p bra end191;
+ mov.s32 %r195,1;
+ mov.s32 %r115,%r195;
+end191:
+ cvt.rn.f32.s32 %f201,%r73;
+ mul.wide.s32 %addr,%r21,4;
+ add.u64 %addr,%addr,%d5;
+ st.global.f32 [%addr],%f201;
+ mov.s32 %r207,1;
+ add.s32 %r205,%r21,%r207;
+ cvt.rn.f32.s32 %f210,%r113;
+ mul.wide.s32 %addr,%r205,4;
+ add.u64 %addr,%addr,%d5;
+ st.global.f32 [%addr],%f210;
+ mov.s32 %r216,2;
+ add.s32 %r214,%r21,%r216;
+ cvt.rn.f32.s32 %f219,%r109;
+ mul.wide.s32 %addr,%r214,4;
+ add.u64 %addr,%addr,%d5;
+ st.global.f32 [%addr],%f219;
+ mov.s32 %r225,3;
+ add.s32 %r223,%r21,%r225;
+ cvt.rn.f32.s32 %f228,%r115;
+ mul.wide.s32 %addr,%r223,4;
+ add.u64 %addr,%addr,%d5;
+ st.global.f32 [%addr],%f228;
+ mov.s32 %r234,4;
+ add.s32 %r232,%r21,%r234;
+ cvt.rn.f32.s32 %f237,%r71;
+ mul.wide.s32 %addr,%r232,4;
+ add.u64 %addr,%addr,%d5;
+ st.global.f32 [%addr],%f237;
+ mov.s32 %r243,5;
+ add.s32 %r241,%r21,%r243;
+ cvt.rn.f32.s32 %f246,%r62;
+ mul.wide.s32 %addr,%r241,4;
+ add.u64 %addr,%addr,%d5;
+ st.global.f32 [%addr],%f246;
+end14:
+    ret;
+}
+.visible .entry checktrace(.param .b64 arg0,.param .b64 arg1,.param .b64 arg2,.param .b64 arg3,.param .b64 arg4) {
+.reg .pred %p;
+.reg .b32 %a,%b,%r<210>;
+.reg .b64 %addr,%d<210>;
+.reg .f32 %f<210>;
+.shared .align 4 .b8 tile[4096];
+ ld.param.b64 %addr,[arg0];
+ mov.u64 %d1,%addr;
+ ld.param.b64 %addr,[arg1];
+ mov.u64 %d2,%addr;
+ ld.param.b64 %addr,[arg2];
+ mov.u64 %d3,%addr;
+ ld.param.b64 %addr,[arg3];
+ cvt.s32.s64 %r4,%addr;
+ ld.param.b64 %addr,[arg4];
+ cvt.s32.s64 %r5,%addr;
+ mov.u32 %r8,%ctaid.x;
+ mov.s32 %r10,256;
+ mul.lo.s32 %r7,%r8,%r10;
+ mov.u32 %r11,%tid.x;
+ add.s32 %r6,%r7,%r11;
+ mov.s32 %r13,%r6;
+begin13:
+ setp.ge.s32 %p,%r13,%r5;
+ @%p bra end13;
+ mov.s32 %r17,0;
+ mov.s32 %r18,%r17;
+ mov.s32 %r19,0;
+ mov.s32 %r20,%r19;
+ mov.s32 %r21,0;
+ mov.s32 %r22,%r21;
+ mov.s32 %r23,0;
+ mov.s32 %r24,%r23;
+ mov.s32 %r25,0;
+ mov.s32 %r26,%r25;
+ mov.s32 %r27,1;
+ mov.s32 %r28,%r27;
+ mov.s32 %r30,2;
+ neg.s32 %r31,%r30;
+ mov.s32 %r32,%r31;
+begin32:
+ mov.s32 %r35,120;
+ setp.ge.s32 %p,%r26,%r35;
+ @%p bra end32;
+ mov.s32 %r41,120;
+ mul.lo.s32 %r39,%r13,%r41;
+ add.s32 %r38,%r39,%r26;
+ mul.wide.s32 %addr,%r38,1;
+ add.u64 %addr,%addr,%d1;
+ ld.global.u8 %r36,[%addr];
+ mov.s32 %r44,%r36;
+begin44:
+ mov.s32 %r47,48;
+ setp.lt.s32 %p,%r44,%r47;
+ @%p bra end44;
+begin47:
+ mov.s32 %r50,57;
+ setp.gt.s32 %p,%r44,%r50;
+ @%p bra end47;
+begin50:
+ mov.s32 %r55,1;
+ add.s32 %r53,%r32,%r55;
+ setp.ne.s32 %p,%r26,%r53;
+ @%p bra end50;
+ mov.s32 %r56,0;
+ mov.s32 %r28,%r56;
+end50:
+begin56:
+ mov.s32 %r59,0;
+ setp.ne.s32 %p,%r24,%r59;
+ @%p bra end56;
+ mov.s32 %r62,48;
+ sub.s32 %r60,%r44,%r62;
+ mov.s32 %r18,%r60;
+end56:
+begin62:
+ mov.s32 %r65,1;
+ setp.ne.s32 %p,%r24,%r65;
+ @%p bra end62;
+ mov.s32 %r68,48;
+ sub.s32 %r66,%r44,%r68;
+ mov.s32 %r20,%r66;
+end62:
+begin68:
+ mov.s32 %r71,2;
+ setp.ne.s32 %p,%r24,%r71;
+ @%p bra end68;
+ mov.s32 %r74,48;
+ sub.s32 %r72,%r44,%r74;
+ mov.s32 %r22,%r72;
+end68:
+ mov.s32 %r32,%r26;
+ mov.s32 %r78,1;
+ add.s32 %r76,%r24,%r78;
+ mov.s32 %r24,%r76;
+end47:
+end44:
+ mov.s32 %r81,1;
+ add.s32 %r79,%r26,%r81;
+ mov.s32 %r26,%r79;
+ bra begin32;
+end32:
+ mov.s32 %r84,8;
+ mul.lo.s32 %r82,%r13,%r84;
+ mov.s32 %r85,%r82;
+ mul.wide.s32 %addr,%r85,4;
+ add.u64 %addr,%addr,%d2;
+ ld.global.f32 %f90,[%addr];
+ cvt.rzi.s32.f32 %r86,%f90;
+ mov.s32 %r92,%r86;
+ mov.s32 %r98,1;
+ add.s32 %r96,%r85,%r98;
+ mul.wide.s32 %addr,%r96,4;
+ add.u64 %addr,%addr,%d2;
+ ld.global.f32 %f99,[%addr];
+ cvt.rzi.s32.f32 %r93,%f99;
+ mov.s32 %r101,%r93;
+ mov.s32 %r107,2;
+ add.s32 %r105,%r85,%r107;
+ mul.wide.s32 %addr,%r105,4;
+ add.u64 %addr,%addr,%d2;
+ ld.global.f32 %f108,[%addr];
+ cvt.rzi.s32.f32 %r102,%f108;
+ mov.s32 %r110,%r102;
+begin110:
+ mov.s32 %r113,1;
+ setp.ne.s32 %p,%r4,%r113;
+ @%p bra end110;
+ mov.s32 %r116,1;
+ add.s32 %r114,%r101,%r116;
+ mov.s32 %r101,%r114;
+end110:
+begin116:
+ mov.s32 %r119,2;
+ setp.ne.s32 %p,%r4,%r119;
+ @%p bra end116;
+ mov.s32 %r122,1;
+ add.s32 %r120,%r92,%r122;
+ mov.s32 %r92,%r120;
+end116:
+begin122:
+ mov.s32 %r125,3;
+ setp.ne.s32 %p,%r4,%r125;
+ @%p bra end122;
+ mov.s32 %r128,1;
+ xor.b32 %r126,%r110,%r128;
+ mov.s32 %r110,%r126;
+end122:
+begin128:
+ mov.s32 %r131,2;
+ setp.ge.s32 %p,%r24,%r131;
+ @%p bra end128;
+ mov.s32 %r132,0;
+ mov.s32 %r28,%r132;
+end128:
+begin132:
+ mov.s32 %r135,3;
+ setp.le.s32 %p,%r24,%r135;
+ @%p bra end132;
+ mov.s32 %r136,0;
+ mov.s32 %r28,%r136;
+end132:
+begin136:
+ mov.s32 %r139,0;
+ setp.ge.s32 %p,%r110,%r139;
+ @%p bra end136;
+ mov.s32 %r140,0;
+ mov.s32 %r28,%r140;
+end136:
+begin140:
+ mov.s32 %r143,4;
+ setp.lt.s32 %p,%r110,%r143;
+ @%p bra end140;
+ mov.s32 %r144,0;
+ mov.s32 %r28,%r144;
+end140:
+begin144:
+ mov.s32 %r147,2;
+ setp.ne.s32 %p,%r24,%r147;
+ @%p bra end144;
+begin147:
+ mov.s32 %r150,2;
+ setp.lt.s32 %p,%r110,%r150;
+ @%p bra end147;
+ mov.s32 %r151,0;
+ mov.s32 %r28,%r151;
+end147:
+end144:
+begin151:
+ mov.s32 %r154,0;
+ setp.ge.s32 %p,%r92,%r154;
+ @%p bra end151;
+ mov.s32 %r155,0;
+ mov.s32 %r28,%r155;
+end151:
+begin155:
+ mov.s32 %r158,9;
+ setp.le.s32 %p,%r92,%r158;
+ @%p bra end155;
+ mov.s32 %r159,0;
+ mov.s32 %r28,%r159;
+end155:
+ mov.s32 %r161,%r20;
+ mov.s32 %r163,%r22;
+begin163:
+ mov.s32 %r167,1;
+ and.b32 %r165,%r110,%r167;
+ mov.s32 %r168,1;
+ setp.ne.s32 %p,%r165,%r168;
+ @%p bra end163;
+ neg.s32 %r171,%r20;
+ mov.s32 %r161,%r171;
+end163:
+begin171:
+ mov.s32 %r174,2;
+ setp.lt.s32 %p,%r110,%r174;
+ @%p bra end171;
+ neg.s32 %r177,%r22;
+ mov.s32 %r163,%r177;
+end171:
+begin177:
+ add.s32 %r179,%r18,%r161;
+ setp.eq.s32 %p,%r179,%r101;
+ @%p bra end177;
+ mov.s32 %r183,0;
+ mov.s32 %r28,%r183;
+end177:
+begin183:
+ add.s32 %r185,%r101,%r163;
+ setp.eq.s32 %p,%r185,%r92;
+ @%p bra end183;
+ mov.s32 %r189,0;
+ mov.s32 %r28,%r189;
+end183:
+begin189:
+ sub.s32 %r191,%r92,%r163;
+ setp.eq.s32 %p,%r191,%r101;
+ @%p bra end189;
+ mov.s32 %r195,0;
+ mov.s32 %r28,%r195;
+end189:
+begin195:
+ sub.s32 %r197,%r101,%r161;
+ setp.eq.s32 %p,%r197,%r18;
+ @%p bra end195;
+ mov.s32 %r201,0;
+ mov.s32 %r28,%r201;
+end195:
+ cvt.rn.f32.s32 %f207,%r28;
+ mul.wide.s32 %addr,%r13,4;
+ add.u64 %addr,%addr,%d3;
+ st.global.f32 [%addr],%f207;
+end13:
+    ret;
+}
+.visible .entry words(.param .b64 arg0,.param .b64 arg1,.param .b64 arg2,.param .b64 arg3,.param .b64 arg4) {
+.reg .pred %p;
+.reg .b32 %a,%b,%r<162>;
+.reg .b64 %addr,%d<162>;
+.reg .f32 %f<162>;
+.shared .align 4 .b8 tile[4096];
+ ld.param.b64 %addr,[arg0];
+ mov.u64 %d1,%addr;
+ ld.param.b64 %addr,[arg1];
+ mov.u64 %d2,%addr;
+ ld.param.b64 %addr,[arg2];
+ mov.u64 %d3,%addr;
+ ld.param.b64 %addr,[arg3];
+ cvt.s32.s64 %r4,%addr;
+ ld.param.b64 %addr,[arg4];
+ cvt.s32.s64 %r5,%addr;
+ mov.u32 %r8,%ctaid.x;
+ mov.s32 %r10,256;
+ mul.lo.s32 %r7,%r8,%r10;
+ mov.u32 %r11,%tid.x;
+ add.s32 %r6,%r7,%r11;
+ mov.s32 %r13,%r6;
+begin13:
+ setp.ge.s32 %p,%r13,%r5;
+ @%p bra end13;
+ mov.s32 %r19,120;
+ rem.s32 %r17,%r13,%r19;
+ mov.s32 %r20,%r17;
+ mov.s32 %r21,1;
+ mov.s32 %r22,%r21;
+ mov.s32 %r23,0;
+ mov.s32 %r24,%r23;
+ mul.wide.s32 %addr,%r13,1;
+ add.u64 %addr,%addr,%d1;
+ ld.global.u8 %r25,[%addr];
+ mov.s32 %r29,%r25;
+begin29:
+ mov.s32 %r32,65;
+ setp.ge.s32 %p,%r29,%r32;
+ @%p bra end29;
+ mov.s32 %r33,0;
+ mov.s32 %r22,%r33;
+end29:
+begin33:
+ mov.s32 %r36,0;
+ setp.le.s32 %p,%r20,%r36;
+ @%p bra end33;
+begin36:
+ mov.s32 %r42,1;
+ sub.s32 %r40,%r13,%r42;
+ mul.wide.s32 %addr,%r40,1;
+ add.u64 %addr,%addr,%d1;
+ ld.global.u8 %r38,[%addr];
+ mov.s32 %r44,65;
+ setp.lt.s32 %p,%r38,%r44;
+ @%p bra end36;
+ mov.s32 %r45,0;
+ mov.s32 %r22,%r45;
+begin45:
+ mov.s32 %r51,1;
+ sub.s32 %r49,%r13,%r51;
+ mul.wide.s32 %addr,%r49,1;
+ add.u64 %addr,%addr,%d1;
+ ld.global.u8 %r47,[%addr];
+ mov.s32 %r53,191;
+ setp.ne.s32 %p,%r47,%r53;
+ @%p bra end45;
+ mov.s32 %r54,1;
+ mov.s32 %r22,%r54;
+end45:
+begin54:
+ mov.s32 %r60,1;
+ sub.s32 %r58,%r13,%r60;
+ mul.wide.s32 %addr,%r58,1;
+ add.u64 %addr,%addr,%d1;
+ ld.global.u8 %r56,[%addr];
+ mov.s32 %r62,153;
+ setp.ne.s32 %p,%r56,%r62;
+ @%p bra end54;
+ mov.s32 %r63,1;
+ mov.s32 %r22,%r63;
+end54:
+end36:
+end33:
+begin63:
+ mov.s32 %r66,1;
+ setp.ne.s32 %p,%r22,%r66;
+ @%p bra end63;
+ mov.s32 %r67,0;
+ mov.s32 %r68,%r67;
+begin68:
+ setp.ge.s32 %p,%r68,%r4;
+ @%p bra end68;
+ mov.s32 %r77,32;
+ mul.lo.s32 %r75,%r68,%r77;
+ mov.s32 %r78,1;
+ add.s32 %r74,%r75,%r78;
+ mul.wide.s32 %addr,%r74,1;
+ add.u64 %addr,%addr,%d2;
+ ld.global.u8 %r72,[%addr];
+ mov.s32 %r80,%r72;
+begin80:
+ add.s32 %r82,%r20,%r80;
+ mov.s32 %r85,120;
+ setp.gt.s32 %p,%r82,%r85;
+ @%p bra end80;
+ mov.s32 %r86,1;
+ mov.s32 %r87,%r86;
+begin87:
+ add.s32 %r89,%r20,%r80;
+ mov.s32 %r92,120;
+ setp.ge.s32 %p,%r89,%r92;
+ @%p bra end87;
+begin92:
+ add.s32 %r96,%r13,%r80;
+ mul.wide.s32 %addr,%r96,1;
+ add.u64 %addr,%addr,%d1;
+ ld.global.u8 %r94,[%addr];
+ mov.s32 %r100,65;
+ setp.lt.s32 %p,%r94,%r100;
+ @%p bra end92;
+ mov.s32 %r101,0;
+ mov.s32 %r87,%r101;
+end92:
+end87:
+ mov.s32 %r102,0;
+ mov.s32 %r103,%r102;
+begin103:
+ setp.ge.s32 %p,%r103,%r80;
+ @%p bra end103;
+begin106:
+ mov.s32 %r109,1;
+ setp.ne.s32 %p,%r87,%r109;
+ @%p bra end106;
+ add.s32 %r112,%r13,%r103;
+ mul.wide.s32 %addr,%r112,1;
+ add.u64 %addr,%addr,%d1;
+ ld.global.u8 %r110,[%addr];
+ mov.s32 %r116,%r110;
+begin116:
+ mov.s32 %r119,65;
+ setp.lt.s32 %p,%r116,%r119;
+ @%p bra end116;
+begin119:
+ mov.s32 %r122,90;
+ setp.gt.s32 %p,%r116,%r122;
+ @%p bra end119;
+ mov.s32 %r125,32;
+ add.s32 %r123,%r116,%r125;
+ mov.s32 %r116,%r123;
+end119:
+end116:
+begin125:
+ mov.s32 %r134,32;
+ mul.lo.s32 %r132,%r68,%r134;
+ mov.s32 %r135,2;
+ add.s32 %r131,%r132,%r135;
+ add.s32 %r130,%r131,%r103;
+ mul.wide.s32 %addr,%r130,1;
+ add.u64 %addr,%addr,%d2;
+ ld.global.u8 %r128,[%addr];
+ setp.eq.s32 %p,%r116,%r128;
+ @%p bra end125;
+ mov.s32 %r138,0;
+ mov.s32 %r87,%r138;
+end125:
+end106:
+ mov.s32 %r141,1;
+ add.s32 %r139,%r103,%r141;
+ mov.s32 %r103,%r139;
+ bra begin103;
+end103:
+begin141:
+ mov.s32 %r144,1;
+ setp.ne.s32 %p,%r87,%r144;
+ @%p bra end141;
+ mov.s32 %r149,32;
+ mul.lo.s32 %r147,%r68,%r149;
+ mul.wide.s32 %addr,%r147,1;
+ add.u64 %addr,%addr,%d2;
+ ld.global.u8 %r145,[%addr];
+ mov.s32 %r24,%r145;
+end141:
+end80:
+ mov.s32 %r153,1;
+ add.s32 %r151,%r68,%r153;
+ mov.s32 %r68,%r151;
+ bra begin68;
+end68:
+end63:
+ cvt.rn.f32.s32 %f159,%r24;
+ mul.wide.s32 %addr,%r13,4;
+ add.u64 %addr,%addr,%d3;
+ st.global.f32 [%addr],%f159;
+end13:
+    ret;
+}
+.visible .entry ground(.param .b64 arg0,.param .b64 arg1,.param .b64 arg2,.param .b64 arg3,.param .b64 arg4,.param .b64 arg5,.param .b64 arg6,.param .b64 arg7,.param .b64 arg8) {
+.reg .pred %p;
+.reg .b32 %a,%b,%r<574>;
+.reg .b64 %addr,%d<574>;
+.reg .f32 %f<574>;
+.shared .align 4 .b8 tile[4096];
+ ld.param.b64 %addr,[arg0];
+ mov.u64 %d1,%addr;
+ ld.param.b64 %addr,[arg1];
+ mov.u64 %d2,%addr;
+ ld.param.b64 %addr,[arg2];
+ mov.u64 %d3,%addr;
+ ld.param.b64 %addr,[arg3];
+ mov.u64 %d4,%addr;
+ ld.param.b64 %addr,[arg4];
+ mov.u64 %d5,%addr;
+ ld.param.b64 %addr,[arg5];
+ mov.u64 %d6,%addr;
+ ld.param.b64 %addr,[arg6];
+ mov.u64 %d7,%addr;
+ ld.param.b64 %addr,[arg7];
+ mov.u64 %d8,%addr;
+ ld.param.b64 %addr,[arg8];
+ cvt.s32.s64 %r9,%addr;
+ mov.u32 %r12,%ctaid.x;
+ mov.s32 %r14,256;
+ mul.lo.s32 %r11,%r12,%r14;
+ mov.u32 %r15,%tid.x;
+ add.s32 %r10,%r11,%r15;
+ mov.s32 %r17,%r10;
+begin17:
+ setp.ge.s32 %p,%r17,%r9;
+ @%p bra end17;
+ mov.s32 %r23,8;
+ mul.lo.s32 %r21,%r17,%r23;
+ mov.s32 %r24,%r21;
+ mov.s32 %r30,3;
+ add.s32 %r28,%r24,%r30;
+ mul.wide.s32 %addr,%r28,4;
+ add.u64 %addr,%addr,%d2;
+ ld.global.f32 %f31,[%addr];
+ cvt.rzi.s32.f32 %r25,%f31;
+ mov.s32 %r33,%r25;
+ mov.s32 %r39,4;
+ add.s32 %r37,%r24,%r39;
+ mul.wide.s32 %addr,%r37,4;
+ add.u64 %addr,%addr,%d2;
+ ld.global.f32 %f40,[%addr];
+ cvt.rzi.s32.f32 %r34,%f40;
+ mov.s32 %r42,%r34;
+ mov.s32 %r48,6;
+ add.s32 %r46,%r24,%r48;
+ mul.wide.s32 %addr,%r46,4;
+ add.u64 %addr,%addr,%d2;
+ ld.global.f32 %f49,[%addr];
+ cvt.rzi.s32.f32 %r43,%f49;
+ mov.s32 %r51,%r43;
+ mov.s32 %r53,%r42;
+begin53:
+ mov.s32 %r56,3;
+ setp.ne.s32 %p,%r51,%r56;
+ @%p bra end53;
+ mov.s32 %r62,5;
+ add.s32 %r60,%r24,%r62;
+ mul.wide.s32 %addr,%r60,4;
+ add.u64 %addr,%addr,%d2;
+ ld.global.f32 %f63,[%addr];
+ cvt.rzi.s32.f32 %r57,%f63;
+ mov.s32 %r53,%r57;
+end53:
+ mov.s32 %r70,480;
+ mul.lo.s32 %r68,%r17,%r70;
+ mul.wide.s32 %addr,%r68,4;
+ add.u64 %addr,%addr,%d4;
+ ld.global.f32 %f71,[%addr];
+ cvt.rzi.s32.f32 %r65,%f71;
+ mov.s32 %r73,%r65;
+ mov.s32 %r74,0;
+ mov.s32 %r75,%r74;
+ mov.s32 %r76,0;
+ mov.s32 %r77,%r76;
+ mov.s32 %r78,0;
+ mov.s32 %r79,%r78;
+ mov.s32 %r80,0;
+ mov.s32 %r81,%r80;
+ mov.s32 %r82,0;
+ mov.s32 %r83,%r82;
+ mov.s32 %r84,0;
+ mov.s32 %r85,%r84;
+ mov.s32 %r86,1;
+ mov.s32 %r87,%r86;
+ mov.s32 %r88,0;
+ mov.s32 %r89,%r88;
+ mov.s32 %r90,0;
+ mov.s32 %r91,%r90;
+ mov.s32 %r92,0;
+ mov.s32 %r93,%r92;
+ mov.s32 %r94,0;
+ mov.s32 %r95,%r94;
+ mov.s32 %r97,%r33;
+ mov.s32 %r100,1;
+ add.s32 %r98,%r33,%r100;
+ mov.s32 %r101,%r98;
+begin101:
+ setp.ge.s32 %p,%r101,%r42;
+ @%p bra end101;
+begin104:
+ mov.s32 %r111,120;
+ mul.lo.s32 %r109,%r17,%r111;
+ add.s32 %r108,%r109,%r101;
+ mul.wide.s32 %addr,%r108,1;
+ add.u64 %addr,%addr,%d1;
+ ld.global.u8 %r106,[%addr];
+ mov.s32 %r114,46;
+ setp.ne.s32 %p,%r106,%r114;
+ @%p bra end104;
+ mov.s32 %r97,%r101;
+end104:
+ mov.s32 %r118,1;
+ add.s32 %r116,%r101,%r118;
+ mov.s32 %r101,%r116;
+ bra begin101;
+end101:
+begin118:
+ mov.s32 %r121,120;
+ setp.ge.s32 %p,%r85,%r121;
+ @%p bra end118;
+ mov.s32 %r128,120;
+ mul.lo.s32 %r126,%r17,%r128;
+ add.s32 %r125,%r126,%r85;
+ mul.wide.s32 %addr,%r125,4;
+ add.u64 %addr,%addr,%d3;
+ ld.global.f32 %f130,[%addr];
+ cvt.rzi.s32.f32 %r122,%f130;
+ mov.s32 %r132,%r122;
+begin132:
+ mov.s32 %r135,9;
+ setp.ne.s32 %p,%r132,%r135;
+ @%p bra end132;
+ mov.s32 %r136,0;
+ mov.s32 %r87,%r136;
+end132:
+begin136:
+ mov.s32 %r139,21;
+ setp.ne.s32 %p,%r132,%r139;
+ @%p bra end136;
+ mov.s32 %r140,1;
+ mov.s32 %r95,%r140;
+end136:
+begin140:
+ mov.s32 %r143,19;
+ setp.ne.s32 %p,%r132,%r143;
+ @%p bra end140;
+ mov.s32 %r144,1;
+ mov.s32 %r93,%r144;
+end140:
+begin144:
+ setp.ge.s32 %p,%r85,%r33;
+ @%p bra end144;
+begin147:
+ mov.s32 %r150,10;
+ setp.ne.s32 %p,%r132,%r150;
+ @%p bra end147;
+ mov.s32 %r151,1;
+ mov.s32 %r83,%r151;
+end147:
+begin151:
+ mov.s32 %r154,11;
+ setp.ne.s32 %p,%r132,%r154;
+ @%p bra end151;
+ mov.s32 %r155,2;
+ mov.s32 %r83,%r155;
+end151:
+end144:
+begin155:
+ setp.le.s32 %p,%r85,%r97;
+ @%p bra end155;
+begin158:
+ mov.s32 %r161,10;
+ setp.ne.s32 %p,%r132,%r161;
+ @%p bra end158;
+ mov.s32 %r162,1;
+ mov.s32 %r132,%r162;
+end158:
+begin162:
+ mov.s32 %r165,11;
+ setp.ne.s32 %p,%r132,%r165;
+ @%p bra end162;
+ mov.s32 %r166,2;
+ mov.s32 %r132,%r166;
+end162:
+begin166:
+ mov.s32 %r169,12;
+ setp.ne.s32 %p,%r132,%r169;
+ @%p bra end166;
+ mov.s32 %r170,1;
+ mov.s32 %r132,%r170;
+end166:
+begin170:
+ mov.s32 %r173,18;
+ setp.ne.s32 %p,%r132,%r173;
+ @%p bra end170;
+begin173:
+ mov.s32 %r176,1;
+ setp.ne.s32 %p,%r93,%r176;
+ @%p bra end173;
+ mov.s32 %r177,2;
+ mov.s32 %r132,%r177;
+end173:
+end170:
+begin177:
+ mov.s32 %r180,17;
+ setp.ne.s32 %p,%r132,%r180;
+ @%p bra end177;
+begin180:
+ mov.s32 %r183,1;
+ setp.ne.s32 %p,%r93,%r183;
+ @%p bra end180;
+begin183:
+ setp.le.s32 %p,%r85,%r42;
+ @%p bra end183;
+ mov.s32 %r187,1;
+ mov.s32 %r132,%r187;
+end183:
+end180:
+end177:
+begin187:
+ mov.s32 %r190,16;
+ setp.ne.s32 %p,%r132,%r190;
+ @%p bra end187;
+begin190:
+ setp.ge.s32 %p,%r85,%r42;
+ @%p bra end190;
+ mov.s32 %r194,2;
+ mov.s32 %r132,%r194;
+end190:
+end187:
+begin194:
+ mov.s32 %r197,8;
+ setp.ne.s32 %p,%r132,%r197;
+ @%p bra end194;
+begin197:
+ setp.ge.s32 %p,%r85,%r42;
+ @%p bra end197;
+ mov.s32 %r201,1;
+ mov.s32 %r91,%r201;
+end197:
+end194:
+begin201:
+ mov.s32 %r204,1;
+ setp.lt.s32 %p,%r132,%r204;
+ @%p bra end201;
+begin204:
+ mov.s32 %r207,2;
+ setp.gt.s32 %p,%r132,%r207;
+ @%p bra end204;
+begin207:
+ mov.s32 %r210,0;
+ setp.ne.s32 %p,%r75,%r210;
+ @%p bra end207;
+ mov.s32 %r213,1;
+ sub.s32 %r211,%r132,%r213;
+ mov.s32 %r79,%r211;
+end207:
+begin213:
+ mov.s32 %r216,1;
+ setp.ne.s32 %p,%r75,%r216;
+ @%p bra end213;
+ mov.s32 %r220,2;
+ mov.s32 %r223,1;
+ sub.s32 %r221,%r132,%r223;
+ mul.lo.s32 %r219,%r220,%r221;
+ add.s32 %r217,%r79,%r219;
+ mov.s32 %r79,%r217;
+end213:
+ mov.s32 %r226,1;
+ add.s32 %r224,%r75,%r226;
+ mov.s32 %r75,%r224;
+end204:
+end201:
+begin226:
+ mov.s32 %r229,6;
+ setp.lt.s32 %p,%r132,%r229;
+ @%p bra end226;
+begin229:
+ mov.s32 %r232,7;
+ setp.gt.s32 %p,%r132,%r232;
+ @%p bra end229;
+begin232:
+ mov.s32 %r235,0;
+ setp.ne.s32 %p,%r77,%r235;
+ @%p bra end232;
+ mov.s32 %r238,6;
+ sub.s32 %r236,%r132,%r238;
+ mov.s32 %r81,%r236;
+end232:
+begin238:
+ mov.s32 %r241,1;
+ setp.ne.s32 %p,%r77,%r241;
+ @%p bra end238;
+ mov.s32 %r245,2;
+ mov.s32 %r248,6;
+ sub.s32 %r246,%r132,%r248;
+ mul.lo.s32 %r244,%r245,%r246;
+ add.s32 %r242,%r81,%r244;
+ mov.s32 %r81,%r242;
+end238:
+ mov.s32 %r251,1;
+ add.s32 %r249,%r77,%r251;
+ mov.s32 %r77,%r249;
+end229:
+end226:
+begin251:
+ setp.le.s32 %p,%r85,%r53;
+ @%p bra end251;
+begin254:
+ mov.s32 %r257,22;
+ setp.ne.s32 %p,%r132,%r257;
+ @%p bra end254;
+begin257:
+ mov.s32 %r260,0;
+ setp.ne.s32 %p,%r89,%r260;
+ @%p bra end257;
+ mov.s32 %r261,2;
+ mov.s32 %r89,%r261;
+end257:
+end254:
+begin261:
+ mov.s32 %r264,14;
+ setp.ne.s32 %p,%r132,%r264;
+ @%p bra end261;
+ mov.s32 %r265,3;
+ mov.s32 %r132,%r265;
+end261:
+begin265:
+ mov.s32 %r268,15;
+ setp.ne.s32 %p,%r132,%r268;
+ @%p bra end265;
+ mov.s32 %r269,4;
+ mov.s32 %r132,%r269;
+end265:
+begin269:
+ mov.s32 %r272,3;
+ setp.ne.s32 %p,%r132,%r272;
+ @%p bra end269;
+ mov.s32 %r273,1;
+ mov.s32 %r89,%r273;
+end269:
+begin273:
+ mov.s32 %r276,4;
+ setp.ne.s32 %p,%r132,%r276;
+ @%p bra end273;
+ mov.s32 %r277,2;
+ mov.s32 %r89,%r277;
+end273:
+end251:
+end155:
+ mov.s32 %r280,1;
+ add.s32 %r278,%r85,%r280;
+ mov.s32 %r85,%r278;
+ bra begin118;
+end118:
+ mov.s32 %r281,2;
+ mov.s32 %r282,%r281;
+begin282:
+ mov.s32 %r285,3;
+ setp.ne.s32 %p,%r51,%r285;
+ @%p bra end282;
+ mov.s32 %r286,4;
+ mov.s32 %r282,%r286;
+end282:
+ mov.s32 %r287,0;
+ mov.s32 %r288,%r287;
+ mov.s32 %r289,0;
+ mov.s32 %r290,%r289;
+ mov.s32 %r291,0;
+ mov.s32 %r292,%r291;
+begin292:
+ mov.s32 %r297,1;
+ sub.s32 %r295,%r51,%r297;
+ setp.ne.s32 %p,%r75,%r295;
+ @%p bra end292;
+ mov.s32 %r298,1;
+ mov.s32 %r288,%r298;
+ mov.s32 %r292,%r79;
+begin299:
+ mov.s32 %r302,1;
+ setp.ne.s32 %p,%r89,%r302;
+ @%p bra end299;
+ mov.s32 %r303,1;
+ mov.s32 %r290,%r303;
+end299:
+begin303:
+ mov.s32 %r306,0;
+ setp.ne.s32 %p,%r89,%r306;
+ @%p bra end303;
+begin306:
+ mul.wide.s32 %addr,%r17,4;
+ add.u64 %addr,%addr,%d6;
+ ld.global.f32 %f311,[%addr];
+ mov.f32 %f313,0f3E800000;
+ setp.le.f32 %p,%f311,%f313;
+ @%p bra end306;
+ mov.s32 %r314,0;
+ mov.s32 %r288,%r314;
+end306:
+end303:
+end292:
+begin314:
+ mov.s32 %r317,0;
+ setp.ne.s32 %p,%r75,%r317;
+ @%p bra end314;
+begin317:
+ mov.s32 %r322,1;
+ sub.s32 %r320,%r51,%r322;
+ setp.ne.s32 %p,%r77,%r320;
+ @%p bra end317;
+ mov.s32 %r292,%r81;
+ mov.s32 %r324,2;
+ mov.s32 %r288,%r324;
+begin324:
+ mov.s32 %r327,655377;
+ setp.ne.s32 %p,%r73,%r327;
+ @%p bra end324;
+begin327:
+ mov.s32 %r330,0;
+ setp.ne.s32 %p,%r95,%r330;
+ @%p bra end327;
+ mov.s32 %r331,1;
+ mov.s32 %r290,%r331;
+end327:
+end324:
+begin331:
+ mov.s32 %r334,655376;
+ setp.ge.s32 %p,%r73,%r334;
+ @%p bra end331;
+begin334:
+ mov.s32 %r337,3;
+ setp.ne.s32 %p,%r51,%r337;
+ @%p bra end334;
+ mov.s32 %r338,0;
+ mov.s32 %r288,%r338;
+end334:
+end331:
+end317:
+begin338:
+ mov.s32 %r341,2;
+ setp.ne.s32 %p,%r51,%r341;
+ @%p bra end338;
+begin341:
+ mov.s32 %r344,0;
+ setp.ne.s32 %p,%r77,%r344;
+ @%p bra end341;
+begin344:
+ mov.s32 %r347,1;
+ setp.ne.s32 %p,%r91,%r347;
+ @%p bra end344;
+begin347:
+ mov.s32 %r350,0;
+ setp.ne.s32 %p,%r89,%r350;
+ @%p bra end347;
+ mov.s32 %r351,3;
+ mov.s32 %r288,%r351;
+ mov.s32 %r352,0;
+ mov.s32 %r292,%r352;
+end347:
+end344:
+begin352:
+ mov.s32 %r355,0;
+ setp.le.s32 %p,%r83,%r355;
+ @%p bra end352;
+begin355:
+ mov.s32 %r358,1;
+ setp.ne.s32 %p,%r89,%r358;
+ @%p bra end355;
+ mov.s32 %r359,4;
+ mov.s32 %r288,%r359;
+ mov.s32 %r360,1;
+ mov.s32 %r290,%r360;
+ mov.s32 %r363,1;
+ sub.s32 %r361,%r83,%r363;
+ mov.s32 %r292,%r361;
+end355:
+end352:
+end341:
+end338:
+end314:
+begin363:
+ mov.s32 %r366,0;
+ setp.ne.s32 %p,%r87,%r366;
+ @%p bra end363;
+ mov.s32 %r367,0;
+ mov.s32 %r288,%r367;
+end363:
+ mov.s32 %r369,%r292;
+begin369:
+ mov.s32 %r372,1;
+ setp.ne.s32 %p,%r290,%r372;
+ @%p bra end369;
+ mov.s32 %r376,1;
+ sub.s32 %r374,%r282,%r376;
+ sub.s32 %r373,%r374,%r292;
+ mov.s32 %r369,%r373;
+end369:
+ mov.s32 %r378,0;
+ mov.s32 %r379,%r378;
+begin379:
+ mov.s32 %r382,0;
+ setp.le.s32 %p,%r288,%r382;
+ @%p bra end379;
+ mov.s32 %r383,1;
+ mov.s32 %r379,%r383;
+end379:
+ mov.s32 %r388,2;
+ mul.lo.s32 %r386,%r17,%r388;
+ cvt.rn.f32.s32 %f391,%r379;
+ mul.wide.s32 %addr,%r386,4;
+ add.u64 %addr,%addr,%d7;
+ st.global.f32 [%addr],%f391;
+ mov.s32 %r398,2;
+ mul.lo.s32 %r396,%r17,%r398;
+ mov.s32 %r399,1;
+ add.s32 %r395,%r396,%r399;
+ cvt.rn.f32.s32 %f402,%r369;
+ mul.wide.s32 %addr,%r395,4;
+ add.u64 %addr,%addr,%d7;
+ st.global.f32 [%addr],%f402;
+ cvt.rn.f32.s32 %f409,%r288;
+ mul.wide.s32 %addr,%r24,4;
+ add.u64 %addr,%addr,%d8;
+ st.global.f32 [%addr],%f409;
+ mov.s32 %r415,1;
+ add.s32 %r413,%r24,%r415;
+ cvt.rn.f32.s32 %f418,%r290;
+ mul.wide.s32 %addr,%r413,4;
+ add.u64 %addr,%addr,%d8;
+ st.global.f32 [%addr],%f418;
+ mov.s32 %r424,2;
+ add.s32 %r422,%r24,%r424;
+ cvt.rn.f32.s32 %f427,%r292;
+ mul.wide.s32 %addr,%r422,4;
+ add.u64 %addr,%addr,%d8;
+ st.global.f32 [%addr],%f427;
+ mov.s32 %r433,2;
+ mul.lo.s32 %r431,%r17,%r433;
+ mul.wide.s32 %addr,%r431,4;
+ add.u64 %addr,%addr,%d5;
+ ld.global.f32 %f434,[%addr];
+ mov.f32 %f435,%f434;
+ mov.s32 %r441,2;
+ mul.lo.s32 %r439,%r17,%r441;
+ mov.s32 %r442,1;
+ add.s32 %r438,%r439,%r442;
+ mul.wide.s32 %addr,%r438,4;
+ add.u64 %addr,%addr,%d5;
+ ld.global.f32 %f443,[%addr];
+ mov.f32 %f444,%f443;
+ mul.wide.s32 %addr,%r17,4;
+ add.u64 %addr,%addr,%d6;
+ ld.global.f32 %f448,[%addr];
+ mov.f32 %f449,%f448;
+ mov.s32 %r450,0;
+ mov.s32 %r451,%r450;
+begin451:
+ mov.s32 %r454,4;
+ setp.ge.s32 %p,%r451,%r454;
+ @%p bra end451;
+ mov.f32 %f456,%f435;
+ mov.f32 %f459,0f3F800000;
+ sub.rn.f32 %f461,%f459,%f435;
+ mov.f32 %f462,%f461;
+begin462:
+ mov.s32 %r466,1;
+ and.b32 %r464,%r451,%r466;
+ mov.s32 %r467,0;
+ setp.ne.s32 %p,%r464,%r467;
+ @%p bra end462;
+ mov.f32 %f470,0f3F800000;
+ sub.rn.f32 %f472,%f470,%f435;
+ mov.f32 %f456,%f472;
+ mov.f32 %f462,%f435;
+end462:
+begin473:
+ mov.s32 %r476,3;
+ setp.ne.s32 %p,%r51,%r476;
+ @%p bra end473;
+begin476:
+ mov.s32 %r479,2;
+ setp.ge.s32 %p,%r451,%r479;
+ @%p bra end476;
+ mov.f32 %f484,0f3F800000;
+ sub.rn.f32 %f486,%f484,%f444;
+ mul.rn.f32 %f487,%f456,%f486;
+ mov.f32 %f456,%f487;
+ mul.rn.f32 %f491,%f462,%f444;
+ mov.f32 %f462,%f491;
+end476:
+begin491:
+ mov.s32 %r494,2;
+ setp.lt.s32 %p,%r451,%r494;
+ @%p bra end491;
+ mul.rn.f32 %f498,%f456,%f444;
+ mov.f32 %f456,%f498;
+ mov.f32 %f503,0f3F800000;
+ sub.rn.f32 %f505,%f503,%f444;
+ mul.rn.f32 %f506,%f462,%f505;
+ mov.f32 %f462,%f506;
+end491:
+end473:
+ mov.f32 %f511,0f3F800000;
+ sub.rn.f32 %f513,%f511,%f449;
+ mul.rn.f32 %f515,%f513,%f456;
+ mul.rn.f32 %f519,%f449,%f462;
+ add.rn.f32 %f520,%f515,%f519;
+ mov.f32 %f521,%f520;
+ mov.s32 %r522,0;
+ mov.s32 %r523,%r522;
+begin523:
+ setp.ge.s32 %p,%r451,%r282;
+ @%p bra end523;
+begin526:
+ mov.s32 %r529,1;
+ setp.ne.s32 %p,%r379,%r529;
+ @%p bra end526;
+ mov.s32 %r531,1;
+ neg.s32 %r532,%r531;
+ mov.s32 %r523,%r532;
+begin532:
+ setp.ne.s32 %p,%r369,%r451;
+ @%p bra end532;
+ mov.s32 %r536,1;
+ mov.s32 %r523,%r536;
+end532:
+end526:
+begin536:
+ mov.s32 %r539,0;
+ setp.ne.s32 %p,%r379,%r539;
+ @%p bra end536;
+begin539:
+ mov.f32 %f543,0f3C23D70A;
+ setp.ge.f32 %p,%f521,%f543;
+ @%p bra end539;
+ mov.s32 %r545,2;
+ neg.s32 %r546,%r545;
+ mov.s32 %r523,%r546;
+end539:
+begin546:
+ mov.f32 %f550,0f3F7D70A4;
+ setp.le.f32 %p,%f521,%f550;
+ @%p bra end546;
+ mov.s32 %r551,2;
+ mov.s32 %r523,%r551;
+end546:
+end536:
+end523:
+ mov.s32 %r557,3;
+ add.s32 %r555,%r24,%r557;
+ add.s32 %r554,%r555,%r451;
+ cvt.rn.f32.s32 %f561,%r523;
+ mul.wide.s32 %addr,%r554,4;
+ add.u64 %addr,%addr,%d8;
+ st.global.f32 [%addr],%f561;
+ mov.s32 %r565,1;
+ add.s32 %r563,%r451,%r565;
+ mov.s32 %r451,%r563;
+ bra begin451;
+end451:
+ mov.s32 %r570,7;
+ add.s32 %r568,%r24,%r570;
+ mul.wide.s32 %addr,%r568,4;
+ add.u64 %addr,%addr,%d8;
+ st.global.f32 [%addr],%f449;
+end17:
+    ret;
+}
+.visible .entry worldfeatures(.param .b64 arg0,.param .b64 arg1,.param .b64 arg2,.param .b64 arg3,.param .b64 arg4) {
+.reg .pred %p;
+.reg .b32 %a,%b,%r<229>;
+.reg .b64 %addr,%d<229>;
+.reg .f32 %f<229>;
+.shared .align 4 .b8 tile[4096];
+ ld.param.b64 %addr,[arg0];
+ mov.u64 %d1,%addr;
+ ld.param.b64 %addr,[arg1];
+ mov.u64 %d2,%addr;
+ ld.param.b64 %addr,[arg2];
+ mov.u64 %d3,%addr;
+ ld.param.b64 %addr,[arg3];
+ cvt.s32.s64 %r4,%addr;
+ ld.param.b64 %addr,[arg4];
+ cvt.s32.s64 %r5,%addr;
+ mov.u32 %r8,%ctaid.x;
+ mov.s32 %r10,256;
+ mul.lo.s32 %r7,%r8,%r10;
+ mov.u32 %r11,%tid.x;
+ add.s32 %r6,%r7,%r11;
+ mov.s32 %r13,%r6;
+begin13:
+ setp.ge.s32 %p,%r13,%r5;
+ @%p bra end13;
+ mov.s32 %r19,360;
+ rem.s32 %r17,%r13,%r19;
+ mov.s32 %r20,%r17;
+ mov.s32 %r24,360;
+ div.s32 %r22,%r13,%r24;
+ mov.s32 %r25,6;
+ rem.s32 %r21,%r22,%r25;
+ mov.s32 %r26,%r21;
+ mov.s32 %r29,2160;
+ div.s32 %r27,%r13,%r29;
+ mov.s32 %r30,%r27;
+ mov.s32 %r33,3;
+ div.s32 %r31,%r20,%r33;
+ mov.s32 %r34,%r31;
+ mov.s32 %r36,2;
+ mov.s32 %r39,3;
+ rem.s32 %r37,%r20,%r39;
+ add.s32 %r35,%r36,%r37;
+ mov.s32 %r40,%r35;
+ mov.s32 %r47,8;
+ mul.lo.s32 %r45,%r30,%r47;
+ mov.s32 %r48,3;
+ add.s32 %r44,%r45,%r48;
+ mul.wide.s32 %addr,%r44,4;
+ add.u64 %addr,%addr,%d2;
+ ld.global.f32 %f49,[%addr];
+ cvt.rzi.s32.f32 %r41,%f49;
+ mov.s32 %r51,%r41;
+ mov.s32 %r58,8;
+ mul.lo.s32 %r56,%r30,%r58;
+ mov.s32 %r59,4;
+ add.s32 %r55,%r56,%r59;
+ mul.wide.s32 %addr,%r55,4;
+ add.u64 %addr,%addr,%d2;
+ ld.global.f32 %f60,[%addr];
+ cvt.rzi.s32.f32 %r52,%f60;
+ mov.s32 %r62,%r52;
+ mov.s32 %r69,8;
+ mul.lo.s32 %r67,%r30,%r69;
+ mov.s32 %r70,5;
+ add.s32 %r66,%r67,%r70;
+ mul.wide.s32 %addr,%r66,4;
+ add.u64 %addr,%addr,%d2;
+ ld.global.f32 %f71,[%addr];
+ cvt.rzi.s32.f32 %r63,%f71;
+ mov.s32 %r73,%r63;
+ mov.s32 %r74,0;
+ mov.s32 %r75,%r74;
+ mov.s32 %r76,120;
+ mov.s32 %r77,%r76;
+ mov.s32 %r79,%r51;
+begin79:
+ mov.s32 %r82,4;
+ setp.ge.s32 %p,%r26,%r82;
+ @%p bra end79;
+ mov.s32 %r85,1;
+ add.s32 %r83,%r51,%r85;
+ mov.s32 %r75,%r83;
+ mov.s32 %r79,%r62;
+ mov.s32 %r89,1;
+ add.s32 %r87,%r62,%r89;
+ mov.s32 %r77,%r87;
+begin89:
+ mov.s32 %r93,2;
+ rem.s32 %r91,%r26,%r93;
+ mov.s32 %r94,1;
+ setp.ne.s32 %p,%r91,%r94;
+ @%p bra end89;
+ mov.s32 %r97,1;
+ add.s32 %r95,%r62,%r97;
+ mov.s32 %r75,%r95;
+ mov.s32 %r79,%r73;
+ mov.s32 %r101,1;
+ add.s32 %r99,%r73,%r101;
+ mov.s32 %r77,%r99;
+end89:
+end79:
+begin101:
+ mov.s32 %r104,4;
+ setp.ne.s32 %p,%r26,%r104;
+ @%p bra end101;
+ mov.s32 %r107,1;
+ add.s32 %r105,%r51,%r107;
+ mov.s32 %r75,%r105;
+ mov.s32 %r77,%r73;
+ mov.s32 %r79,%r62;
+end101:
+ mov.s32 %r110,0;
+ mov.s32 %r111,%r110;
+ mov.s32 %r112,1;
+ mov.s32 %r113,%r112;
+begin113:
+ setp.ge.s32 %p,%r34,%r75;
+ @%p bra end113;
+ mov.s32 %r117,0;
+ mov.s32 %r113,%r117;
+end113:
+begin117:
+ add.s32 %r119,%r34,%r40;
+ setp.le.s32 %p,%r119,%r77;
+ @%p bra end117;
+ mov.s32 %r123,0;
+ mov.s32 %r113,%r123;
+end117:
+begin123:
+ mov.s32 %r126,5;
+ setp.ne.s32 %p,%r26,%r126;
+ @%p bra end123;
+begin126:
+ setp.le.s32 %p,%r34,%r51;
+ @%p bra end126;
+begin129:
+ setp.ge.s32 %p,%r34,%r73;
+ @%p bra end129;
+ mov.s32 %r133,0;
+ mov.s32 %r113,%r133;
+end129:
+end126:
+end123:
+begin133:
+ mov.s32 %r136,1;
+ setp.ne.s32 %p,%r113,%r136;
+ @%p bra end133;
+ mov.s32 %r140,311;
+ mul.lo.s32 %r138,%r4,%r140;
+ mov.s32 %r143,79;
+ mul.lo.s32 %r141,%r40,%r143;
+ add.s32 %r137,%r138,%r141;
+ mov.s32 %r144,%r137;
+begin144:
+ setp.le.s32 %p,%r34,%r79;
+ @%p bra end144;
+ mov.s32 %r150,757;
+ add.s32 %r148,%r144,%r150;
+ mov.s32 %r144,%r148;
+end144:
+ mov.s32 %r151,0;
+ mov.s32 %r152,%r151;
+begin152:
+ setp.ge.s32 %p,%r152,%r40;
+ @%p bra end152;
+ mov.s32 %r162,120;
+ mul.lo.s32 %r160,%r30,%r162;
+ add.s32 %r159,%r160,%r34;
+ add.s32 %r158,%r159,%r152;
+ mul.wide.s32 %addr,%r158,1;
+ add.u64 %addr,%addr,%d1;
+ ld.global.u8 %r156,[%addr];
+ mov.s32 %r166,%r156;
+begin166:
+ mov.s32 %r169,65;
+ setp.lt.s32 %p,%r166,%r169;
+ @%p bra end166;
+begin169:
+ mov.s32 %r172,90;
+ setp.gt.s32 %p,%r166,%r172;
+ @%p bra end169;
+ mov.s32 %r175,32;
+ add.s32 %r173,%r166,%r175;
+ mov.s32 %r166,%r173;
+end169:
+end166:
+begin175:
+ mov.s32 %r178,48;
+ setp.lt.s32 %p,%r166,%r178;
+ @%p bra end175;
+begin178:
+ mov.s32 %r181,57;
+ setp.gt.s32 %p,%r166,%r181;
+ @%p bra end178;
+ mov.s32 %r182,35;
+ mov.s32 %r166,%r182;
+end178:
+end175:
+ mov.s32 %r187,257;
+ mul.lo.s32 %r185,%r144,%r187;
+ add.s32 %r184,%r185,%r166;
+ mov.s32 %r189,16777215;
+ and.b32 %r183,%r184,%r189;
+ mov.s32 %r144,%r183;
+ mov.s32 %r192,1;
+ add.s32 %r190,%r152,%r192;
+ mov.s32 %r152,%r190;
+ bra begin152;
+end152:
+ mov.s32 %r195,2;
+ div.s32 %r193,%r26,%r195;
+ mov.s32 %r196,%r193;
+begin196:
+ mov.s32 %r199,5;
+ setp.ne.s32 %p,%r26,%r199;
+ @%p bra end196;
+ mov.s32 %r200,3;
+ mov.s32 %r196,%r200;
+end196:
+ mov.s32 %r206,8192;
+ div.s32 %r204,%r144,%r206;
+ xor.b32 %r202,%r144,%r204;
+ mov.s32 %r207,419;
+ mul.lo.s32 %r201,%r202,%r207;
+ mov.s32 %r144,%r201;
+ mov.s32 %r212,65536;
+ mul.lo.s32 %r210,%r196,%r212;
+ mov.s32 %r213,1;
+ add.s32 %r209,%r210,%r213;
+ mov.s32 %r219,65536;
+ div.s32 %r217,%r144,%r219;
+ xor.b32 %r215,%r144,%r217;
+ mov.s32 %r220,65535;
+ and.b32 %r214,%r215,%r220;
+ add.s32 %r208,%r209,%r214;
+ mov.s32 %r111,%r208;
+end133:
+ cvt.rn.f32.s32 %f226,%r111;
+ mul.wide.s32 %addr,%r13,4;
+ add.u64 %addr,%addr,%d3;
+ st.global.f32 [%addr],%f226;
+end13:
+    ret;
+}
+.visible .entry readworld(.param .b64 arg0,.param .b64 arg1,.param .b64 arg2,.param .b64 arg3) {
+.reg .pred %p;
+.reg .b32 %a,%b,%r<56>;
+.reg .b64 %addr,%d<56>;
+.reg .f32 %f<56>;
+.shared .align 4 .b8 tile[4096];
+ ld.param.b64 %addr,[arg0];
+ mov.u64 %d1,%addr;
+ ld.param.b64 %addr,[arg1];
+ mov.u64 %d2,%addr;
+ ld.param.b64 %addr,[arg2];
+ mov.u64 %d3,%addr;
+ ld.param.b64 %addr,[arg3];
+ cvt.s32.s64 %r4,%addr;
+ mov.u32 %r7,%ctaid.x;
+ mov.s32 %r9,256;
+ mul.lo.s32 %r6,%r7,%r9;
+ mov.u32 %r10,%tid.x;
+ add.s32 %r5,%r6,%r10;
+ mov.s32 %r12,%r5;
+begin12:
+ setp.ge.s32 %p,%r12,%r4;
+ @%p bra end12;
+ mov.s32 %r16,0;
+ mov.s32 %r17,%r16;
+ mov.f32 %f19,0f00000000;
+ mov.f32 %f20,%f19;
+begin20:
+ mov.s32 %r23,360;
+ setp.ge.s32 %p,%r17,%r23;
+ @%p bra end20;
+ mov.s32 %r30,360;
+ mul.lo.s32 %r28,%r12,%r30;
+ add.s32 %r27,%r28,%r17;
+ mul.wide.s32 %addr,%r27,4;
+ add.u64 %addr,%addr,%d1;
+ ld.global.f32 %f32,[%addr];
+ cvt.rzi.s32.f32 %r24,%f32;
+ mov.s32 %r34,%r24;
+begin34:
+ mov.s32 %r37,0;
+ setp.le.s32 %p,%r34,%r37;
+ @%p bra end34;
+ mul.wide.s32 %addr,%r34,4;
+ add.u64 %addr,%addr,%d2;
+ ld.global.f32 %f43,[%addr];
+ add.rn.f32 %f44,%f20,%f43;
+ mov.f32 %f20,%f44;
+end34:
+ mov.s32 %r47,1;
+ add.s32 %r45,%r17,%r47;
+ mov.s32 %r17,%r45;
+ bra begin20;
+end20:
+ mul.f32 %f53,%f20,0fbfb8aa3b;
+ ex2.approx.f32 %f53,%f53;
+ add.f32 %f53,%f53,0f3f800000;
+ rcp.rn.f32 %f53,%f53;
+ mul.wide.s32 %addr,%r12,4;
+ add.u64 %addr,%addr,%d3;
+ st.global.f32 [%addr],%f53;
+end12:
+    ret;
+}
+.visible .entry teachworld(.param .b64 arg0,.param .b64 arg1,.param .b64 arg2,.param .b64 arg3,.param .b64 arg4,.param .b64 arg5) {
+.reg .pred %p;
+.reg .b32 %a,%b,%r<118>;
+.reg .b64 %addr,%d<118>;
+.reg .f32 %f<118>;
+.shared .align 4 .b8 tile[4096];
+ ld.param.b64 %addr,[arg0];
+ mov.u64 %d1,%addr;
+ ld.param.b64 %addr,[arg1];
+ mov.u64 %d2,%addr;
+ ld.param.b64 %addr,[arg2];
+ mov.u64 %d3,%addr;
+ ld.param.b64 %addr,[arg3];
+ mov.u64 %d4,%addr;
+ ld.param.b64 %addr,[arg4];
+ mov.u64 %d5,%addr;
+ ld.param.b64 %addr,[arg5];
+ cvt.s32.s64 %r6,%addr;
+ mov.u32 %r9,%ctaid.x;
+ mov.s32 %r11,256;
+ mul.lo.s32 %r8,%r9,%r11;
+ mov.u32 %r12,%tid.x;
+ add.s32 %r7,%r8,%r12;
+ mov.s32 %r14,%r7;
+begin14:
+ setp.ge.s32 %p,%r14,%r6;
+ @%p bra end14;
+ mul.wide.s32 %addr,%r14,4;
+ add.u64 %addr,%addr,%d1;
+ ld.global.f32 %f22,[%addr];
+ cvt.rzi.s32.f32 %r18,%f22;
+ mov.s32 %r24,%r18;
+begin24:
+ mov.s32 %r27,0;
+ setp.le.s32 %p,%r24,%r27;
+ @%p bra end24;
+ mov.s32 %r30,2160;
+ div.s32 %r28,%r14,%r30;
+ mov.s32 %r31,%r28;
+ mov.s32 %r35,360;
+ div.s32 %r33,%r14,%r35;
+ mov.s32 %r36,6;
+ rem.s32 %r32,%r33,%r36;
+ mov.s32 %r37,%r32;
+ mov.s32 %r40,7;
+ mul.lo.s32 %r38,%r31,%r40;
+ mov.s32 %r41,%r38;
+ mov.s32 %r46,5;
+ add.s32 %r44,%r41,%r46;
+ mul.wide.s32 %addr,%r44,1;
+ add.u64 %addr,%addr,%d3;
+ ld.global.u8 %r42,[%addr];
+ mov.s32 %r48,%r42;
+ mov.s32 %r52,2;
+ rem.s32 %r50,%r37,%r52;
+ xor.b32 %r49,%r50,%r48;
+ mov.s32 %r54,%r49;
+ mov.s32 %r62,3;
+ add.s32 %r60,%r41,%r62;
+ add.s32 %r59,%r60,%r54;
+ mul.wide.s32 %addr,%r59,1;
+ add.u64 %addr,%addr,%d3;
+ ld.global.u8 %r57,[%addr];
+ mov.s32 %r70,1;
+ add.s32 %r68,%r41,%r70;
+ add.s32 %r67,%r68,%r54;
+ mul.wide.s32 %addr,%r67,1;
+ add.u64 %addr,%addr,%d3;
+ ld.global.u8 %r65,[%addr];
+ xor.b32 %r56,%r57,%r65;
+ mul.wide.s32 %addr,%r41,1;
+ add.u64 %addr,%addr,%d3;
+ ld.global.u8 %r73,[%addr];
+ xor.b32 %r55,%r56,%r73;
+ mov.s32 %r77,%r55;
+begin77:
+ mov.s32 %r80,2;
+ setp.lt.s32 %p,%r37,%r80;
+ @%p bra end77;
+ mov.s32 %r86,2;
+ mul.lo.s32 %r84,%r31,%r86;
+ add.s32 %r83,%r84,%r54;
+ mul.wide.s32 %addr,%r83,1;
+ add.u64 %addr,%addr,%d4;
+ ld.global.u8 %r81,[%addr];
+ mov.s32 %r77,%r81;
+end77:
+begin88:
+ mov.s32 %r91,4;
+ setp.ne.s32 %p,%r37,%r91;
+ @%p bra end88;
+ mov.s32 %r77,%r48;
+end88:
+begin92:
+ mov.s32 %r95,5;
+ setp.ne.s32 %p,%r37,%r95;
+ @%p bra end92;
+ mov.s32 %r100,6;
+ add.s32 %r98,%r41,%r100;
+ mul.wide.s32 %addr,%r98,1;
+ add.u64 %addr,%addr,%d3;
+ ld.global.u8 %r96,[%addr];
+ mov.s32 %r77,%r96;
+end92:
+ mov.s32 %r110,360;
+ div.s32 %r108,%r14,%r110;
+ mul.wide.s32 %addr,%r108,4;
+ add.u64 %addr,%addr,%d2;
+ ld.global.f32 %f111,[%addr];
+ cvt.rn.f32.s32 %f114,%r77;
+ sub.rn.f32 %f115,%f111,%f114;
+ mul.wide.s32 %addr,%r24,4;
+ add.u64 %addr,%addr,%d5;
+ atom.global.add.f32 %f116,[%addr],%f115;
+end24:
+end14:
+    ret;
+}
+.visible .entry accounts(.param .b64 arg0,.param .b64 arg1,.param .b64 arg2,.param .b64 arg3,.param .b64 arg4,.param .b64 arg5,.param .b64 arg6) {
+.reg .pred %p;
+.reg .b32 %a,%b,%r<1009>;
+.reg .b64 %addr,%d<1009>;
+.reg .f32 %f<1009>;
+.shared .align 4 .b8 tile[4096];
+ ld.param.b64 %addr,[arg0];
+ mov.u64 %d1,%addr;
+ ld.param.b64 %addr,[arg1];
+ mov.u64 %d2,%addr;
+ ld.param.b64 %addr,[arg2];
+ mov.u64 %d3,%addr;
+ ld.param.b64 %addr,[arg3];
+ mov.u64 %d4,%addr;
+ ld.param.b64 %addr,[arg4];
+ mov.u64 %d5,%addr;
+ ld.param.b64 %addr,[arg5];
+ mov.u64 %d6,%addr;
+ ld.param.b64 %addr,[arg6];
+ cvt.s32.s64 %r7,%addr;
+ mov.u32 %r10,%ctaid.x;
+ mov.s32 %r12,256;
+ mul.lo.s32 %r9,%r10,%r12;
+ mov.u32 %r13,%tid.x;
+ add.s32 %r8,%r9,%r13;
+ mov.s32 %r15,%r8;
+begin15:
+ setp.ge.s32 %p,%r15,%r7;
+ @%p bra end15;
+ mov.s32 %r25,8;
+ mul.lo.s32 %r23,%r15,%r25;
+ mov.s32 %r26,3;
+ add.s32 %r22,%r23,%r26;
+ mul.wide.s32 %addr,%r22,4;
+ add.u64 %addr,%addr,%d2;
+ ld.global.f32 %f27,[%addr];
+ cvt.rzi.s32.f32 %r19,%f27;
+ mov.s32 %r29,%r19;
+ mov.s32 %r36,8;
+ mul.lo.s32 %r34,%r15,%r36;
+ mov.s32 %r37,4;
+ add.s32 %r33,%r34,%r37;
+ mul.wide.s32 %addr,%r33,4;
+ add.u64 %addr,%addr,%d2;
+ ld.global.f32 %f38,[%addr];
+ cvt.rzi.s32.f32 %r30,%f38;
+ mov.s32 %r40,%r30;
+ mov.s32 %r47,8;
+ mul.lo.s32 %r45,%r15,%r47;
+ mov.s32 %r48,5;
+ add.s32 %r44,%r45,%r48;
+ mul.wide.s32 %addr,%r44,4;
+ add.u64 %addr,%addr,%d2;
+ ld.global.f32 %f49,[%addr];
+ cvt.rzi.s32.f32 %r41,%f49;
+ mov.s32 %r51,%r41;
+ mov.s32 %r54,120;
+ mul.lo.s32 %r52,%r15,%r54;
+ mov.s32 %r55,%r52;
+ mov.s32 %r58,16;
+ mul.lo.s32 %r56,%r15,%r58;
+ mov.s32 %r59,%r56;
+ mov.s32 %r60,0;
+ mov.s32 %r61,%r60;
+ mov.s32 %r63,1;
+ neg.s32 %r64,%r63;
+ mov.s32 %r65,%r64;
+ mov.s32 %r67,1;
+ neg.s32 %r68,%r67;
+ mov.s32 %r69,%r68;
+ mov.s32 %r70,0;
+ mov.s32 %r71,%r70;
+ mov.s32 %r73,1;
+ neg.s32 %r74,%r73;
+ mov.s32 %r75,%r74;
+ mov.s32 %r77,1;
+ neg.s32 %r78,%r77;
+ mov.s32 %r79,%r78;
+ mov.s32 %r81,1;
+ neg.s32 %r82,%r81;
+ mov.s32 %r83,%r82;
+ mov.s32 %r85,1;
+ neg.s32 %r86,%r85;
+ mov.s32 %r87,%r86;
+ mov.s32 %r89,1;
+ neg.s32 %r90,%r89;
+ mov.s32 %r91,%r90;
+ mov.s32 %r93,1;
+ neg.s32 %r94,%r93;
+ mov.s32 %r95,%r94;
+ mov.s32 %r97,1;
+ neg.s32 %r98,%r97;
+ mov.s32 %r99,%r98;
+ mov.s32 %r101,1;
+ neg.s32 %r102,%r101;
+ mov.s32 %r103,%r102;
+ mov.s32 %r105,1;
+ neg.s32 %r106,%r105;
+ mov.s32 %r107,%r106;
+ mov.s32 %r109,1;
+ neg.s32 %r110,%r109;
+ mov.s32 %r111,%r110;
+ mov.s32 %r113,1;
+ neg.s32 %r114,%r113;
+ mov.s32 %r115,%r114;
+ mov.s32 %r116,0;
+ mov.s32 %r117,%r116;
+ mov.s32 %r118,0;
+ mov.s32 %r119,%r118;
+ mov.s32 %r120,0;
+ mov.s32 %r121,%r120;
+ mov.s32 %r122,0;
+ mov.s32 %r123,%r122;
+ mov.s32 %r124,0;
+ mov.s32 %r125,%r124;
+ mov.s32 %r126,0;
+ mov.s32 %r127,%r126;
+ mov.s32 %r129,1;
+ neg.s32 %r130,%r129;
+ mov.s32 %r131,%r130;
+begin131:
+ mov.s32 %r134,120;
+ setp.ge.s32 %p,%r61,%r134;
+ @%p bra end131;
+ add.s32 %r138,%r55,%r61;
+ mul.wide.s32 %addr,%r138,4;
+ add.u64 %addr,%addr,%d3;
+ ld.global.f32 %f141,[%addr];
+ cvt.rzi.s32.f32 %r135,%f141;
+ mov.s32 %r143,%r135;
+ add.s32 %r146,%r55,%r61;
+ mul.wide.s32 %addr,%r146,1;
+ add.u64 %addr,%addr,%d1;
+ ld.global.u8 %r144,[%addr];
+ mov.s32 %r150,%r144;
+ mov.s32 %r151,1;
+ mov.s32 %r152,%r151;
+begin152:
+ mov.s32 %r155,0;
+ setp.le.s32 %p,%r61,%r155;
+ @%p bra end152;
+begin155:
+ add.s32 %r160,%r55,%r61;
+ mov.s32 %r163,1;
+ sub.s32 %r159,%r160,%r163;
+ mul.wide.s32 %addr,%r159,1;
+ add.u64 %addr,%addr,%d1;
+ ld.global.u8 %r157,[%addr];
+ mov.s32 %r165,65;
+ setp.lt.s32 %p,%r157,%r165;
+ @%p bra end155;
+ mov.s32 %r166,0;
+ mov.s32 %r152,%r166;
+begin166:
+ add.s32 %r171,%r55,%r61;
+ mov.s32 %r174,1;
+ sub.s32 %r170,%r171,%r174;
+ mul.wide.s32 %addr,%r170,1;
+ add.u64 %addr,%addr,%d1;
+ ld.global.u8 %r168,[%addr];
+ mov.s32 %r176,191;
+ setp.ne.s32 %p,%r168,%r176;
+ @%p bra end166;
+ mov.s32 %r177,1;
+ mov.s32 %r152,%r177;
+end166:
+end155:
+end152:
+begin177:
+ mov.s32 %r180,7;
+ setp.ne.s32 %p,%r143,%r180;
+ @%p bra end177;
+ mov.s32 %r181,1;
+ mov.s32 %r117,%r181;
+end177:
+begin181:
+ mov.s32 %r184,9;
+ setp.ne.s32 %p,%r143,%r184;
+ @%p bra end181;
+begin184:
+ mov.s32 %r187,100;
+ setp.ne.s32 %p,%r150,%r187;
+ @%p bra end184;
+begin187:
+ mov.s32 %r190,119;
+ setp.ge.s32 %p,%r61,%r190;
+ @%p bra end187;
+begin190:
+ add.s32 %r195,%r55,%r61;
+ mov.s32 %r198,1;
+ add.s32 %r194,%r195,%r198;
+ mul.wide.s32 %addr,%r194,1;
+ add.u64 %addr,%addr,%d1;
+ ld.global.u8 %r192,[%addr];
+ mov.s32 %r200,97;
+ setp.ne.s32 %p,%r192,%r200;
+ @%p bra end190;
+begin200:
+ mov.s32 %r203,0;
+ setp.lt.s32 %p,%r131,%r203;
+ @%p bra end200;
+begin203:
+ setp.ge.s32 %p,%r61,%r40;
+ @%p bra end203;
+ mov.s32 %r207,2;
+ mov.s32 %r143,%r207;
+end203:
+begin207:
+ setp.le.s32 %p,%r61,%r40;
+ @%p bra end207;
+begin210:
+ mov.s32 %r213,0;
+ setp.ne.s32 %p,%r127,%r213;
+ @%p bra end210;
+ mov.s32 %r214,2;
+ mov.s32 %r143,%r214;
+end210:
+end207:
+end200:
+end190:
+end187:
+end184:
+end181:
+begin214:
+ setp.ge.s32 %p,%r61,%r29;
+ @%p bra end214;
+begin217:
+ mov.s32 %r220,3;
+ setp.ne.s32 %p,%r143,%r220;
+ @%p bra end217;
+ mov.s32 %r221,0;
+ mov.s32 %r111,%r221;
+end217:
+begin221:
+ mov.s32 %r224,4;
+ setp.ne.s32 %p,%r143,%r224;
+ @%p bra end221;
+ mov.s32 %r225,1;
+ mov.s32 %r111,%r225;
+end221:
+begin225:
+ mov.s32 %r228,5;
+ setp.ne.s32 %p,%r143,%r228;
+ @%p bra end225;
+ mov.s32 %r229,0;
+ mov.s32 %r111,%r229;
+end225:
+begin229:
+ mov.s32 %r232,6;
+ setp.ne.s32 %p,%r143,%r232;
+ @%p bra end229;
+ mov.s32 %r233,1;
+ mov.s32 %r111,%r233;
+end229:
+end214:
+begin233:
+ setp.le.s32 %p,%r61,%r51;
+ @%p bra end233;
+begin236:
+ mov.s32 %r239,3;
+ setp.ne.s32 %p,%r143,%r239;
+ @%p bra end236;
+ mov.s32 %r240,1;
+ mov.s32 %r115,%r240;
+end236:
+begin240:
+ mov.s32 %r243,4;
+ setp.ne.s32 %p,%r143,%r243;
+ @%p bra end240;
+ mov.s32 %r244,0;
+ mov.s32 %r115,%r244;
+end240:
+begin244:
+ mov.s32 %r247,5;
+ setp.ne.s32 %p,%r143,%r247;
+ @%p bra end244;
+ mov.s32 %r248,1;
+ mov.s32 %r115,%r248;
+end244:
+begin248:
+ mov.s32 %r251,6;
+ setp.ne.s32 %p,%r143,%r251;
+ @%p bra end248;
+ mov.s32 %r252,0;
+ mov.s32 %r115,%r252;
+end248:
+end233:
+begin252:
+ setp.le.s32 %p,%r61,%r29;
+ @%p bra end252;
+begin255:
+ setp.ge.s32 %p,%r61,%r51;
+ @%p bra end255;
+begin258:
+ mov.s32 %r261,3;
+ setp.lt.s32 %p,%r143,%r261;
+ @%p bra end258;
+begin261:
+ mov.s32 %r264,6;
+ setp.gt.s32 %p,%r143,%r264;
+ @%p bra end261;
+ mov.s32 %r265,1;
+ mov.s32 %r266,%r265;
+begin266:
+ mov.s32 %r269,4;
+ setp.ne.s32 %p,%r143,%r269;
+ @%p bra end266;
+ mov.s32 %r270,0;
+ mov.s32 %r266,%r270;
+end266:
+begin270:
+ mov.s32 %r273,6;
+ setp.ne.s32 %p,%r143,%r273;
+ @%p bra end270;
+ mov.s32 %r274,0;
+ mov.s32 %r266,%r274;
+end270:
+begin274:
+ setp.ge.s32 %p,%r61,%r40;
+ @%p bra end274;
+ mov.s32 %r279,1;
+ sub.s32 %r278,%r279,%r266;
+ mov.s32 %r107,%r278;
+end274:
+begin280:
+ setp.le.s32 %p,%r61,%r40;
+ @%p bra end280;
+ mov.s32 %r107,%r266;
+end280:
+ mov.s32 %r286,1;
+ neg.s32 %r287,%r286;
+ mov.s32 %r131,%r287;
+end261:
+end258:
+begin287:
+ mov.s32 %r290,46;
+ setp.ne.s32 %p,%r150,%r290;
+ @%p bra end287;
+ mov.s32 %r292,1;
+ neg.s32 %r293,%r292;
+ mov.s32 %r131,%r293;
+end287:
+begin293:
+ mov.s32 %r296,59;
+ setp.ne.s32 %p,%r150,%r296;
+ @%p bra end293;
+ mov.s32 %r298,1;
+ neg.s32 %r299,%r298;
+ mov.s32 %r131,%r299;
+end293:
+begin299:
+ mov.s32 %r302,1;
+ setp.lt.s32 %p,%r143,%r302;
+ @%p bra end299;
+begin302:
+ mov.s32 %r305,2;
+ setp.gt.s32 %p,%r143,%r305;
+ @%p bra end302;
+begin305:
+ setp.ge.s32 %p,%r61,%r40;
+ @%p bra end305;
+ mov.s32 %r311,1;
+ sub.s32 %r309,%r143,%r311;
+ mov.s32 %r99,%r309;
+ mov.s32 %r83,%r131;
+ mov.s32 %r315,1;
+ add.s32 %r313,%r125,%r315;
+ mov.s32 %r125,%r313;
+end305:
+begin315:
+ setp.le.s32 %p,%r61,%r40;
+ @%p bra end315;
+ mov.s32 %r321,1;
+ sub.s32 %r319,%r143,%r321;
+ mov.s32 %r103,%r319;
+ mov.s32 %r87,%r131;
+ mov.s32 %r325,1;
+ add.s32 %r323,%r127,%r325;
+ mov.s32 %r127,%r323;
+end315:
+end302:
+end299:
+end255:
+end252:
+begin325:
+ mov.s32 %r328,65;
+ setp.lt.s32 %p,%r150,%r328;
+ @%p bra end325;
+begin328:
+ mov.s32 %r331,90;
+ setp.gt.s32 %p,%r150,%r331;
+ @%p bra end328;
+begin331:
+ mov.s32 %r334,1;
+ setp.ne.s32 %p,%r152,%r334;
+ @%p bra end331;
+begin334:
+ mov.s32 %r337,0;
+ setp.ne.s32 %p,%r143,%r337;
+ @%p bra end334;
+ mov.s32 %r338,0;
+ mov.s32 %r339,%r338;
+ mov.s32 %r340,1;
+ mov.s32 %r341,%r340;
+begin341:
+ mov.s32 %r344,1;
+ setp.ne.s32 %p,%r341,%r344;
+ @%p bra end341;
+begin344:
+ add.s32 %r346,%r61,%r339;
+ mov.s32 %r349,120;
+ setp.lt.s32 %p,%r346,%r349;
+ @%p bra end344;
+ mov.s32 %r350,0;
+ mov.s32 %r341,%r350;
+end344:
+begin350:
+ mov.s32 %r353,1;
+ setp.ne.s32 %p,%r341,%r353;
+ @%p bra end350;
+ add.s32 %r357,%r55,%r61;
+ add.s32 %r356,%r357,%r339;
+ mul.wide.s32 %addr,%r356,1;
+ add.u64 %addr,%addr,%d1;
+ ld.global.u8 %r354,[%addr];
+ mov.s32 %r362,%r354;
+begin362:
+ mov.s32 %r365,65;
+ setp.ge.s32 %p,%r362,%r365;
+ @%p bra end362;
+ mov.s32 %r366,0;
+ mov.s32 %r341,%r366;
+end362:
+begin366:
+ mov.s32 %r369,1;
+ setp.ne.s32 %p,%r341,%r369;
+ @%p bra end366;
+ mov.s32 %r372,1;
+ add.s32 %r370,%r339,%r372;
+ mov.s32 %r339,%r370;
+end366:
+end350:
+ bra begin341;
+end341:
+begin372:
+ mov.s32 %r375,2;
+ setp.lt.s32 %p,%r339,%r375;
+ @%p bra end372;
+begin375:
+ mov.s32 %r378,0;
+ setp.ge.s32 %p,%r65,%r378;
+ @%p bra end375;
+ mov.s32 %r65,%r61;
+end375:
+ mov.s32 %r381,1;
+ neg.s32 %r382,%r381;
+ mov.s32 %r383,%r382;
+ mov.s32 %r384,0;
+ mov.s32 %r385,%r384;
+begin385:
+ mov.s32 %r388,2;
+ setp.ge.s32 %p,%r385,%r388;
+ @%p bra end385;
+ mov.s32 %r390,%r65;
+begin390:
+ mov.s32 %r393,1;
+ setp.ne.s32 %p,%r385,%r393;
+ @%p bra end390;
+ mov.s32 %r390,%r69;
+begin394:
+ mov.s32 %r397,0;
+ setp.ge.s32 %p,%r390,%r397;
+ @%p bra end394;
+begin397:
+ mov.s32 %r400,0;
+ setp.ge.s32 %p,%r383,%r400;
+ @%p bra end397;
+ mov.s32 %r69,%r61;
+ mov.s32 %r390,%r61;
+end397:
+end394:
+end390:
+begin402:
+ mov.s32 %r405,0;
+ setp.lt.s32 %p,%r390,%r405;
+ @%p bra end402;
+ mov.s32 %r406,1;
+ mov.s32 %r407,%r406;
+ mov.s32 %r408,0;
+ mov.s32 %r409,%r408;
+begin409:
+ setp.ge.s32 %p,%r409,%r339;
+ @%p bra end409;
+begin412:
+ add.s32 %r414,%r390,%r409;
+ mov.s32 %r417,120;
+ setp.lt.s32 %p,%r414,%r417;
+ @%p bra end412;
+ mov.s32 %r418,0;
+ mov.s32 %r407,%r418;
+end412:
+begin418:
+ mov.s32 %r421,1;
+ setp.ne.s32 %p,%r407,%r421;
+ @%p bra end418;
+begin421:
+ add.s32 %r426,%r55,%r390;
+ add.s32 %r425,%r426,%r409;
+ mul.wide.s32 %addr,%r425,1;
+ add.u64 %addr,%addr,%d1;
+ ld.global.u8 %r423,[%addr];
+ add.s32 %r434,%r55,%r61;
+ add.s32 %r433,%r434,%r409;
+ mul.wide.s32 %addr,%r433,1;
+ add.u64 %addr,%addr,%d1;
+ ld.global.u8 %r431,[%addr];
+ setp.eq.s32 %p,%r423,%r431;
+ @%p bra end421;
+ mov.s32 %r439,0;
+ mov.s32 %r407,%r439;
+end421:
+end418:
+ mov.s32 %r442,1;
+ add.s32 %r440,%r409,%r442;
+ mov.s32 %r409,%r440;
+ bra begin409;
+end409:
+begin442:
+ add.s32 %r444,%r390,%r339;
+ mov.s32 %r447,120;
+ setp.ge.s32 %p,%r444,%r447;
+ @%p bra end442;
+begin447:
+ add.s32 %r452,%r55,%r390;
+ add.s32 %r451,%r452,%r339;
+ mul.wide.s32 %addr,%r451,1;
+ add.u64 %addr,%addr,%d1;
+ ld.global.u8 %r449,[%addr];
+ mov.s32 %r457,65;
+ setp.lt.s32 %p,%r449,%r457;
+ @%p bra end447;
+ mov.s32 %r458,0;
+ mov.s32 %r407,%r458;
+end447:
+end442:
+begin458:
+ mov.s32 %r461,1;
+ setp.ne.s32 %p,%r407,%r461;
+ @%p bra end458;
+ mov.s32 %r383,%r385;
+end458:
+end402:
+ mov.s32 %r465,1;
+ add.s32 %r463,%r385,%r465;
+ mov.s32 %r385,%r463;
+ bra begin385;
+end385:
+begin465:
+ mov.s32 %r468,0;
+ setp.ge.s32 %p,%r383,%r468;
+ @%p bra end465;
+ mov.s32 %r469,1;
+ mov.s32 %r71,%r469;
+end465:
+begin469:
+ mov.s32 %r472,0;
+ setp.lt.s32 %p,%r383,%r472;
+ @%p bra end469;
+ mov.s32 %r475,1;
+ add.s32 %r473,%r119,%r475;
+ mov.s32 %r119,%r473;
+ mov.s32 %r131,%r383;
+begin476:
+ setp.ge.s32 %p,%r61,%r29;
+ @%p bra end476;
+ mov.s32 %r75,%r383;
+end476:
+begin480:
+ setp.le.s32 %p,%r61,%r29;
+ @%p bra end480;
+begin483:
+ setp.ge.s32 %p,%r61,%r40;
+ @%p bra end483;
+ mov.s32 %r91,%r383;
+end483:
+end480:
+begin487:
+ setp.le.s32 %p,%r61,%r40;
+ @%p bra end487;
+begin490:
+ setp.ge.s32 %p,%r61,%r51;
+ @%p bra end490;
+ mov.s32 %r95,%r383;
+end490:
+end487:
+begin494:
+ setp.le.s32 %p,%r61,%r51;
+ @%p bra end494;
+ mov.s32 %r79,%r383;
+end494:
+begin498:
+ setp.le.s32 %p,%r61,%r29;
+ @%p bra end498;
+begin501:
+ setp.ge.s32 %p,%r61,%r40;
+ @%p bra end501;
+ mov.s32 %r507,1;
+ add.s32 %r505,%r121,%r507;
+ mov.s32 %r121,%r505;
+end501:
+end498:
+begin507:
+ setp.le.s32 %p,%r61,%r40;
+ @%p bra end507;
+begin510:
+ setp.ge.s32 %p,%r61,%r51;
+ @%p bra end510;
+ mov.s32 %r516,1;
+ add.s32 %r514,%r123,%r516;
+ mov.s32 %r123,%r514;
+end510:
+end507:
+end469:
+end372:
+end334:
+end331:
+end328:
+end325:
+begin516:
+ setp.ne.s32 %p,%r61,%r29;
+ @%p bra end516;
+ mov.s32 %r521,1;
+ neg.s32 %r522,%r521;
+ mov.s32 %r131,%r522;
+end516:
+begin522:
+ setp.ne.s32 %p,%r61,%r40;
+ @%p bra end522;
+ mov.s32 %r527,1;
+ neg.s32 %r528,%r527;
+ mov.s32 %r131,%r528;
+end522:
+ mov.s32 %r531,1;
+ add.s32 %r529,%r61,%r531;
+ mov.s32 %r61,%r529;
+ bra begin131;
+end131:
+begin531:
+ mov.s32 %r534,0;
+ setp.ge.s32 %p,%r83,%r534;
+ @%p bra end531;
+ mov.s32 %r83,%r91;
+end531:
+begin535:
+ mov.s32 %r538,0;
+ setp.ge.s32 %p,%r87,%r538;
+ @%p bra end535;
+ mov.s32 %r87,%r95;
+end535:
+begin539:
+ mov.s32 %r542,0;
+ setp.ge.s32 %p,%r75,%r542;
+ @%p bra end539;
+ mov.s32 %r75,%r79;
+ mov.s32 %r544,1;
+ mov.s32 %r117,%r544;
+end539:
+begin544:
+ mov.s32 %r547,0;
+ setp.ge.s32 %p,%r75,%r547;
+ @%p bra end544;
+ mov.s32 %r548,0;
+ mov.s32 %r75,%r548;
+end544:
+begin548:
+ mov.s32 %r551,0;
+ setp.ge.s32 %p,%r83,%r551;
+ @%p bra end548;
+ mov.s32 %r83,%r75;
+ mov.s32 %r553,1;
+ mov.s32 %r117,%r553;
+end548:
+begin553:
+ mov.s32 %r556,0;
+ setp.ge.s32 %p,%r87,%r556;
+ @%p bra end553;
+ mov.s32 %r87,%r75;
+ mov.s32 %r558,1;
+ mov.s32 %r117,%r558;
+end553:
+begin558:
+ mov.s32 %r561,0;
+ setp.ge.s32 %p,%r69,%r561;
+ @%p bra end558;
+ mov.s32 %r562,1;
+ mov.s32 %r117,%r562;
+end558:
+begin562:
+ mov.s32 %r565,4;
+ setp.ge.s32 %p,%r119,%r565;
+ @%p bra end562;
+ mov.s32 %r566,1;
+ mov.s32 %r117,%r566;
+end562:
+begin566:
+ mov.s32 %r569,1;
+ setp.ne.s32 %p,%r71,%r569;
+ @%p bra end566;
+ mov.s32 %r570,1;
+ mov.s32 %r117,%r570;
+end566:
+begin570:
+ mov.s32 %r577,8;
+ mul.lo.s32 %r575,%r15,%r577;
+ mov.s32 %r578,6;
+ add.s32 %r574,%r575,%r578;
+ mul.wide.s32 %addr,%r574,4;
+ add.u64 %addr,%addr,%d2;
+ ld.global.f32 %f579,[%addr];
+ mov.f32 %f581,0f40400000;
+ setp.eq.f32 %p,%f579,%f581;
+ @%p bra end570;
+ mov.s32 %r582,1;
+ mov.s32 %r117,%r582;
+end570:
+begin582:
+ mov.s32 %r585,1;
+ setp.le.s32 %p,%r125,%r585;
+ @%p bra end582;
+ mov.s32 %r586,1;
+ mov.s32 %r117,%r586;
+end582:
+begin586:
+ mov.s32 %r589,1;
+ setp.le.s32 %p,%r127,%r589;
+ @%p bra end586;
+ mov.s32 %r590,1;
+ mov.s32 %r117,%r590;
+end586:
+begin590:
+ mov.s32 %r593,0;
+ setp.lt.s32 %p,%r115,%r593;
+ @%p bra end590;
+begin593:
+ mov.s32 %r596,0;
+ setp.lt.s32 %p,%r111,%r596;
+ @%p bra end593;
+begin596:
+ setp.eq.s32 %p,%r111,%r115;
+ @%p bra end596;
+ mov.s32 %r600,1;
+ mov.s32 %r117,%r600;
+end596:
+end593:
+ mov.s32 %r111,%r115;
+end590:
+ mov.s32 %r604,6;
+ mul.lo.s32 %r602,%r15,%r604;
+ mov.s32 %r605,%r602;
+ mov.s32 %r606,0;
+ mov.s32 %r607,%r606;
+ mov.s32 %r608,0;
+ mov.s32 %r609,%r608;
+begin609:
+ mov.s32 %r612,6;
+ setp.ge.s32 %p,%r607,%r612;
+ @%p bra end609;
+ add.s32 %r615,%r605,%r607;
+ mul.wide.s32 %addr,%r615,4;
+ add.u64 %addr,%addr,%d4;
+ ld.global.f32 %f618,[%addr];
+ mov.f32 %f619,%f618;
+ mov.s32 %r620,0;
+ mov.s32 %r621,%r620;
+begin621:
+ mov.f32 %f625,0f3F000000;
+ setp.lt.f32 %p,%f619,%f625;
+ @%p bra end621;
+ mov.s32 %r626,1;
+ mov.s32 %r621,%r626;
+end621:
+ mov.s32 %r627,0;
+ mov.s32 %r628,%r627;
+begin628:
+ mov.f32 %f632,0f3F7EB852;
+ setp.le.f32 %p,%f619,%f632;
+ @%p bra end628;
+ mov.s32 %r633,1;
+ mov.s32 %r628,%r633;
+end628:
+begin633:
+ mov.f32 %f637,0f3BA3D70A;
+ setp.ge.f32 %p,%f619,%f637;
+ @%p bra end633;
+ mov.s32 %r638,1;
+ mov.s32 %r628,%r638;
+end633:
+begin638:
+ mov.s32 %r641,0;
+ setp.ne.s32 %p,%r607,%r641;
+ @%p bra end638;
+begin641:
+ mov.s32 %r644,0;
+ setp.ge.s32 %p,%r99,%r644;
+ @%p bra end641;
+ mov.s32 %r99,%r621;
+begin645:
+ mov.s32 %r648,0;
+ setp.ne.s32 %p,%r628,%r648;
+ @%p bra end645;
+ mov.s32 %r649,1;
+ mov.s32 %r117,%r649;
+end645:
+end641:
+end638:
+begin649:
+ mov.s32 %r652,1;
+ setp.ne.s32 %p,%r607,%r652;
+ @%p bra end649;
+begin652:
+ mov.s32 %r655,0;
+ setp.ge.s32 %p,%r103,%r655;
+ @%p bra end652;
+ mov.s32 %r103,%r621;
+begin656:
+ mov.s32 %r659,0;
+ setp.ne.s32 %p,%r628,%r659;
+ @%p bra end656;
+ mov.s32 %r660,1;
+ mov.s32 %r117,%r660;
+end656:
+end652:
+end649:
+begin660:
+ mov.s32 %r663,4;
+ setp.ne.s32 %p,%r607,%r663;
+ @%p bra end660;
+begin663:
+ mov.s32 %r666,0;
+ setp.ge.s32 %p,%r107,%r666;
+ @%p bra end663;
+ mov.s32 %r107,%r621;
+end663:
+end660:
+begin667:
+ mov.s32 %r670,5;
+ setp.ne.s32 %p,%r607,%r670;
+ @%p bra end667;
+begin670:
+ mov.s32 %r673,0;
+ setp.ge.s32 %p,%r111,%r673;
+ @%p bra end670;
+ mov.s32 %r111,%r621;
+begin674:
+ mov.s32 %r677,0;
+ setp.ne.s32 %p,%r628,%r677;
+ @%p bra end674;
+ mov.s32 %r678,1;
+ mov.s32 %r117,%r678;
+end674:
+end670:
+end667:
+ mov.s32 %r682,2;
+ mul.lo.s32 %r680,%r609,%r682;
+ add.s32 %r679,%r680,%r621;
+ mov.s32 %r609,%r679;
+ mov.s32 %r686,1;
+ add.s32 %r684,%r607,%r686;
+ mov.s32 %r607,%r684;
+ bra begin609;
+end609:
+ xor.b32 %r688,%r99,%r83;
+ xor.b32 %r687,%r688,%r75;
+ mov.s32 %r692,%r687;
+ xor.b32 %r694,%r103,%r87;
+ xor.b32 %r693,%r694,%r75;
+ mov.s32 %r698,%r693;
+ xor.b32 %r700,%r692,%r111;
+ mov.s32 %r704,2;
+ xor.b32 %r705,%r698,%r111;
+ mul.lo.s32 %r703,%r704,%r705;
+ add.s32 %r699,%r700,%r703;
+ mov.s32 %r708,%r699;
+ mov.s32 %r710,%r83;
+ mov.s32 %r712,%r87;
+ mov.s32 %r714,%r692;
+ mov.s32 %r716,%r698;
+begin716:
+ mov.s32 %r719,1;
+ setp.ne.s32 %p,%r107,%r719;
+ @%p bra end716;
+ mov.s32 %r710,%r87;
+ mov.s32 %r712,%r83;
+ mov.s32 %r714,%r698;
+ mov.s32 %r716,%r692;
+end716:
+ mov.s32 %r729,8;
+ mul.lo.s32 %r727,%r15,%r729;
+ mul.wide.s32 %addr,%r727,4;
+ add.u64 %addr,%addr,%d2;
+ ld.global.f32 %f730,[%addr];
+ cvt.rzi.s32.f32 %r724,%f730;
+ mov.s32 %r732,%r724;
+ mov.s32 %r739,8;
+ mul.lo.s32 %r737,%r15,%r739;
+ mov.s32 %r740,1;
+ add.s32 %r736,%r737,%r740;
+ mul.wide.s32 %addr,%r736,4;
+ add.u64 %addr,%addr,%d2;
+ ld.global.f32 %f741,[%addr];
+ cvt.rzi.s32.f32 %r733,%f741;
+ mov.s32 %r743,%r733;
+ mov.s32 %r750,8;
+ mul.lo.s32 %r748,%r15,%r750;
+ mov.s32 %r751,2;
+ add.s32 %r747,%r748,%r751;
+ mul.wide.s32 %addr,%r747,4;
+ add.u64 %addr,%addr,%d2;
+ ld.global.f32 %f752,[%addr];
+ cvt.rzi.s32.f32 %r744,%f752;
+ mov.s32 %r754,%r744;
+ mov.s32 %r759,1;
+ mov.s32 %r761,2;
+ mov.s32 %r764,1;
+ and.b32 %r762,%r708,%r764;
+ mul.lo.s32 %r760,%r761,%r762;
+ sub.s32 %r758,%r759,%r760;
+ mul.lo.s32 %r757,%r758,%r743;
+ add.s32 %r755,%r732,%r757;
+ mov.s32 %r766,%r755;
+ mov.s32 %r771,1;
+ mov.s32 %r773,2;
+ mov.s32 %r776,2;
+ div.s32 %r774,%r708,%r776;
+ mul.lo.s32 %r772,%r773,%r774;
+ sub.s32 %r770,%r771,%r772;
+ mul.lo.s32 %r769,%r770,%r754;
+ add.s32 %r767,%r766,%r769;
+ mov.s32 %r778,%r767;
+ mov.s32 %r780,%r732;
+begin780:
+ mov.s32 %r783,1;
+ setp.ne.s32 %p,%r111,%r783;
+ @%p bra end780;
+ mov.s32 %r780,%r778;
+end780:
+ mov.s32 %r786,%r743;
+ mov.s32 %r788,%r754;
+begin788:
+ mov.s32 %r791,1;
+ setp.ne.s32 %p,%r107,%r791;
+ @%p bra end788;
+ mov.s32 %r786,%r754;
+ mov.s32 %r788,%r743;
+end788:
+ mov.s32 %r798,1;
+ mov.s32 %r800,2;
+ mul.lo.s32 %r799,%r800,%r714;
+ sub.s32 %r797,%r798,%r799;
+ mul.lo.s32 %r796,%r797,%r786;
+ add.s32 %r794,%r780,%r796;
+ mov.s32 %r803,%r794;
+ mov.s32 %r808,1;
+ mov.s32 %r810,2;
+ mul.lo.s32 %r809,%r810,%r716;
+ sub.s32 %r807,%r808,%r809;
+ mul.lo.s32 %r806,%r807,%r788;
+ add.s32 %r804,%r803,%r806;
+ mov.s32 %r813,%r804;
+begin813:
+ mov.s32 %r816,0;
+ setp.ge.s32 %p,%r803,%r816;
+ @%p bra end813;
+ mov.s32 %r817,1;
+ mov.s32 %r117,%r817;
+end813:
+begin817:
+ mov.s32 %r820,0;
+ setp.ge.s32 %p,%r766,%r820;
+ @%p bra end817;
+ mov.s32 %r821,1;
+ mov.s32 %r117,%r821;
+end817:
+begin821:
+ mov.s32 %r824,0;
+ setp.ge.s32 %p,%r778,%r824;
+ @%p bra end821;
+ mov.s32 %r825,1;
+ mov.s32 %r117,%r825;
+end821:
+begin825:
+ mov.s32 %r828,9;
+ setp.le.s32 %p,%r778,%r828;
+ @%p bra end825;
+ mov.s32 %r829,1;
+ mov.s32 %r117,%r829;
+end825:
+begin829:
+ mov.s32 %r832,1;
+ setp.ne.s32 %p,%r111,%r832;
+ @%p bra end829;
+begin832:
+ setp.eq.s32 %p,%r813,%r732;
+ @%p bra end832;
+ mov.s32 %r836,1;
+ mov.s32 %r117,%r836;
+end832:
+end829:
+begin836:
+ mov.s32 %r839,0;
+ setp.ne.s32 %p,%r111,%r839;
+ @%p bra end836;
+begin839:
+ setp.eq.s32 %p,%r813,%r778;
+ @%p bra end839;
+ mov.s32 %r843,1;
+ mov.s32 %r117,%r843;
+end839:
+end836:
+ mov.s32 %r848,2;
+ mul.lo.s32 %r846,%r15,%r848;
+ mov.s32 %r851,1;
+ sub.s32 %r850,%r851,%r117;
+ cvt.rn.f32.s32 %f853,%r850;
+ mul.wide.s32 %addr,%r846,4;
+ add.u64 %addr,%addr,%d5;
+ st.global.f32 [%addr],%f853;
+ mov.s32 %r860,2;
+ mul.lo.s32 %r858,%r15,%r860;
+ mov.s32 %r861,1;
+ add.s32 %r857,%r858,%r861;
+ cvt.rn.f32.s32 %f864,%r708;
+ mul.wide.s32 %addr,%r857,4;
+ add.u64 %addr,%addr,%d5;
+ st.global.f32 [%addr],%f864;
+ cvt.rn.f32.s32 %f871,%r75;
+ mul.wide.s32 %addr,%r59,4;
+ add.u64 %addr,%addr,%d6;
+ st.global.f32 [%addr],%f871;
+ mov.s32 %r877,1;
+ add.s32 %r875,%r59,%r877;
+ cvt.rn.f32.s32 %f880,%r710;
+ mul.wide.s32 %addr,%r875,4;
+ add.u64 %addr,%addr,%d6;
+ st.global.f32 [%addr],%f880;
+ mov.s32 %r886,2;
+ add.s32 %r884,%r59,%r886;
+ cvt.rn.f32.s32 %f889,%r712;
+ mul.wide.s32 %addr,%r884,4;
+ add.u64 %addr,%addr,%d6;
+ st.global.f32 [%addr],%f889;
+ mov.s32 %r895,3;
+ add.s32 %r893,%r59,%r895;
+ cvt.rn.f32.s32 %f898,%r714;
+ mul.wide.s32 %addr,%r893,4;
+ add.u64 %addr,%addr,%d6;
+ st.global.f32 [%addr],%f898;
+ mov.s32 %r904,4;
+ add.s32 %r902,%r59,%r904;
+ cvt.rn.f32.s32 %f907,%r716;
+ mul.wide.s32 %addr,%r902,4;
+ add.u64 %addr,%addr,%d6;
+ st.global.f32 [%addr],%f907;
+ mov.s32 %r913,5;
+ add.s32 %r911,%r59,%r913;
+ cvt.rn.f32.s32 %f916,%r107;
+ mul.wide.s32 %addr,%r911,4;
+ add.u64 %addr,%addr,%d6;
+ st.global.f32 [%addr],%f916;
+ mov.s32 %r922,6;
+ add.s32 %r920,%r59,%r922;
+ cvt.rn.f32.s32 %f925,%r111;
+ mul.wide.s32 %addr,%r920,4;
+ add.u64 %addr,%addr,%d6;
+ st.global.f32 [%addr],%f925;
+ mov.s32 %r931,7;
+ add.s32 %r929,%r59,%r931;
+ cvt.rn.f32.s32 %f934,%r780;
+ mul.wide.s32 %addr,%r929,4;
+ add.u64 %addr,%addr,%d6;
+ st.global.f32 [%addr],%f934;
+ mov.s32 %r940,8;
+ add.s32 %r938,%r59,%r940;
+ cvt.rn.f32.s32 %f943,%r803;
+ mul.wide.s32 %addr,%r938,4;
+ add.u64 %addr,%addr,%d6;
+ st.global.f32 [%addr],%f943;
+ mov.s32 %r949,9;
+ add.s32 %r947,%r59,%r949;
+ cvt.rn.f32.s32 %f952,%r813;
+ mul.wide.s32 %addr,%r947,4;
+ add.u64 %addr,%addr,%d6;
+ st.global.f32 [%addr],%f952;
+ mov.s32 %r958,10;
+ add.s32 %r956,%r59,%r958;
+ cvt.rn.f32.s32 %f961,%r778;
+ mul.wide.s32 %addr,%r956,4;
+ add.u64 %addr,%addr,%d6;
+ st.global.f32 [%addr],%f961;
+ mov.s32 %r967,11;
+ add.s32 %r965,%r59,%r967;
+ cvt.rn.f32.s32 %f970,%r117;
+ mul.wide.s32 %addr,%r965,4;
+ add.u64 %addr,%addr,%d6;
+ st.global.f32 [%addr],%f970;
+ mov.s32 %r976,12;
+ add.s32 %r974,%r59,%r976;
+ cvt.rn.f32.s32 %f979,%r708;
+ mul.wide.s32 %addr,%r974,4;
+ add.u64 %addr,%addr,%d6;
+ st.global.f32 [%addr],%f979;
+ mov.s32 %r985,13;
+ add.s32 %r983,%r59,%r985;
+ cvt.rn.f32.s32 %f988,%r609;
+ mul.wide.s32 %addr,%r983,4;
+ add.u64 %addr,%addr,%d6;
+ st.global.f32 [%addr],%f988;
+ mov.s32 %r994,14;
+ add.s32 %r992,%r59,%r994;
+ cvt.rn.f32.s32 %f997,%r119;
+ mul.wide.s32 %addr,%r992,4;
+ add.u64 %addr,%addr,%d6;
+ st.global.f32 [%addr],%f997;
+ mov.s32 %r1003,15;
+ add.s32 %r1001,%r59,%r1003;
+ cvt.rn.f32.s32 %f1006,%r71;
+ mul.wide.s32 %addr,%r1001,4;
+ add.u64 %addr,%addr,%d6;
+ st.global.f32 [%addr],%f1006;
+end15:
+    ret;
+}

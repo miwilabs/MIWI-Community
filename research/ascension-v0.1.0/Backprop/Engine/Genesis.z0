@@ -1,0 +1,201 @@
+// Trusted FP32 training. Fixed architecture 24 blocks, B x 48 UTF8 bytes.
+// GEMM modes 0: X W^T, 1: dY W, 2: dY^T X. Shapes M x K x N.
+// Transpose on shared-memory write. All lanes cross both barriers.
+@ptx(sm_75)
+fn gemm(a: u64, b: u64, c: u64, m: i64, n: i64, d: i64, mode: i64) -> void {
+let u=lane()%16; let v=lane()/16; let cols=(n+15)/16;
+let i=block()/cols*16+v; let j=block()%cols*16+u;
+let accm=0.0;let start=0;
+while start<d {
+ let ix=block()/cols*16+u; let jx=block()%cols*16+v;
+ let av=0.0;let bv=0.0;
+ if mode<2 { if i<m { if start+u<d { av=get(a,i*d+start+u); } } }
+ if mode==2 { if ix<m { if start+v<d {av=get(a,(start+v)*m+ix);} } }
+ if mode==0 {if jx<n {if start+u<d {bv=get(b,jx*d+start+u);} } }
+ if mode>0 {if j<n {if start+v<d {bv=get(b,(start+v)*n+j);} } }
+ let ai=lane(); if mode==2 {ai=u*16+v;}
+ let bi=lane(); if mode==0 {bi=u*16+v;}
+ put(ai,av); put(256+bi,bv); sync();
+ accm=fma(sh(v*16+0),sh(256+u),accm);
+ accm=fma(sh(v*16+1),sh(272+u),accm);
+ accm=fma(sh(v*16+2),sh(288+u),accm);
+ accm=fma(sh(v*16+3),sh(304+u),accm);
+ accm=fma(sh(v*16+4),sh(320+u),accm);
+ accm=fma(sh(v*16+5),sh(336+u),accm);
+ accm=fma(sh(v*16+6),sh(352+u),accm);
+ accm=fma(sh(v*16+7),sh(368+u),accm);
+ accm=fma(sh(v*16+8),sh(384+u),accm);
+ accm=fma(sh(v*16+9),sh(400+u),accm);
+ accm=fma(sh(v*16+10),sh(416+u),accm);
+ accm=fma(sh(v*16+11),sh(432+u),accm);
+ accm=fma(sh(v*16+12),sh(448+u),accm);
+ accm=fma(sh(v*16+13),sh(464+u),accm);
+ accm=fma(sh(v*16+14),sh(480+u),accm);
+ accm=fma(sh(v*16+15),sh(496+u),accm);
+ sync();start=start+16;
+}
+if i<m { if j<n {acc(c,i*n+j,accm);} }
+}
+@ptx(sm_75)
+fn unpack(src: u64, dst: u64, count: i64) -> void {
+let t=block()*256+lane(); if t<count {
+store(dst,t,bf(src,t));
+}
+}
+@ptx(sm_75)
+fn plus(x: u64, y: u64, count: i64) -> void {
+let t=block()*256+lane(); if t<count {
+acc(y,t,get(x,t));
+}
+}
+@ptx(sm_75)
+fn step(x: u64, g: u64, rate: i64, count: i64) -> void {
+let t=block()*256+lane(); if t<count {
+let grad=get(g,t);acc(x,t,-grad*real(rate)/1000000000.0);
+}
+}
+@ptx(sm_75)
+fn lookup(tokens: u64, w: u64, y: u64, rev: i64, count: i64) -> void {
+let t=block()*256+lane(); if t<count {
+let i=byte(tokens,t/1024)*1024+t%1024; if rev==0 {store(y,t,get(w,i));} if rev==1 {atom(w,i,get(y,t));}
+}
+}
+@ptx(sm_75)
+fn rms(x: u64, w: u64, y: u64, dx: u64, dw: u64, dy: u64, d: i64, rev: i64, count: i64) -> void {
+let t=block()*256+lane(); if t<count {
+let p=t*d;let j=0;let sq=0.0;let dot=0.0;
+while j<d {let a=get(x,p+j);sq=fma(a,a,sq);if rev>0 {dot=dot+a*get(w,j)*get(dy,p+j);} j=j+1;}
+let scale=1.0/sqrt(sq/real(d)+0.000001);j=0;
+while j<d {let z=get(x,p+j)*scale; if rev==0 {store(y,p+j,z*get(w,j));}
+if rev>0 {let g=get(dy,p+j);atom(dw,j,g*z);acc(dx,p+j,scale*(g*get(w,j)-z*dot*scale/real(d)));} j=j+1;}
+}
+}
+@ptx(sm_75)
+fn unit(x: u64, y: u64, dx: u64, dy: u64, rev: i64, count: i64) -> void {
+let t=block()*256+lane(); if t<count {
+let p=t*64;let j=0;let sq=0.0;let dot=0.0;
+while j<64 {let a=get(x,p+j);sq=fma(a,a,sq);if rev>0 {dot=dot+get(y,p+j)*get(dy,p+j);} j=j+1;}
+let scale=1.0/maxf(sqrt(sq),0.000001);if sq<0.000000000001 {dot=0.0;} j=0;
+while j<64 {if rev==0 {store(y,p+j,get(x,p+j)*scale);}
+if rev>0 {acc(dx,p+j,scale*(get(dy,p+j)-get(y,p+j)*dot));} j=j+1;}
+}
+}
+@ptx(sm_75)
+fn conv(x: u64, w: u64, y: u64, dx: u64, dw: u64, dy: u64, dim: i64, rev: i64, count: i64) -> void {
+let t=block()*256+lane(); if t<count {
+let j=t%dim;let pos=t/dim%48;let a=0.0;let h=0;
+while h<4 {if h<=pos {a=fma(get(x,t-h*dim),get(w,j*4+3-h),a);}h=h+1;}
+let s=sig(a);if rev==0 {store(y,t,a*s);}
+if rev>0 {let g=get(dy,t)*s*(1.0+a*(1.0-s));h=0;
+while h<4 {if h<=pos {let wx=j*4+3-h;atom(dx,t-h*dim,g*get(w,wx));atom(dw,wx,g*get(x,t-h*dim));}h=h+1;}}
+}
+}
+@ptx(sm_75)
+fn gate(x: u64, y: u64, z: u64, dx: u64, dy: u64, dz: u64, rev: i64, count: i64) -> void {
+let t=block()*256+lane(); if t<count {
+let a=get(x,t);let b=get(y,t);let s=sig(a);
+if rev==0 {store(z,t,a*s*b);}if rev>0 {let g=get(dz,t);acc(dx,t,g*b*s*(1.0+a*(1.0-s)));acc(dy,t,g*a*s);}
+}
+}
+@ptx(sm_75)
+fn hadamard(x: u64, y: u64) -> void {
+let p=block()*1024;let j=lane();while j<1024 {put(j,get(x,p+j));j=j+256;}sync();
+let d=1;while d<1024 {j=lane();while j<512 {let u=j/d*2*d+j%d;let a=sh(u);let b=sh(u+d);put(u,a+b);put(u+d,a-b);j=j+256;}sync();d=d*2;}
+j=lane();while j<1024 {acc(y,p+j,sh(j)*0.03125);j=j+256;}
+}
+@ptx(sm_75)
+fn route(x: u64, y: u64, dx: u64, dy: u64, rev: i64, count: i64) -> void {
+let t=block()*256+lane(); if t<count {
+let p=t*8;let first=0;let second=1;
+if get(x,p+1)>get(x,p){first=1;second=0;}
+let j=2;while j<8 {if get(x,p+j)>get(x,p+second){second=j;}
+if get(x,p+second)>get(x,p+first){let tmp=first;first=second;second=tmp;}j=j+1;}
+let peak=get(x,p+first);let a=sig(peak-get(x,p+second));
+if rev==0 {store(y,p+first,a);store(y,p+second,1.0-a);}
+if rev>0 {let grad=a*(1.0-a)*(get(dy,p+first)-get(dy,p+second));acc(dx,p+first,grad);acc(dx,p+second,-grad);
+let denom=0.0;let dot=0.0;j=0;
+while j<8 {let ex=exp(get(x,p+j)-peak);denom=denom+ex;dot=dot+ex*get(dy,p+j);j=j+1;}
+j=0;while j<8 {acc(dx,p+j,exp(get(x,p+j)-peak)/denom*(get(dy,p+j)-dot/denom));j=j+1;}}
+}
+}
+@ptx(sm_75)
+fn phase(x: u64, w: u64, y: u64, dx: u64, dw: u64, dy: u64, rev: i64, count: i64) -> void {
+let t=block()*256+lane(); if t<count {
+let h=t%16;let base=t/16*48*32+h;let j=0;let a=0.0;let b=0.0;
+while j<48 {let i=base+j*32;if rev>0 {i=base+(47-j)*32;}
+let v=get(x,i)+get(w,h);let z=2.0*sig(2.0*(get(x,i+16)+get(w,h+16)))-1.0;
+if rev==0 {a=a-maxf(v,0.0)-log(1.0+exp(minf(v,-v)))-0.015;b=b+0.35*z;store(y,i,a);store(y,i+16,b);}
+if rev>0 {a=a+get(dy,i);b=b+get(dy,i+16);let g=-a*sig(v);let r=b*0.35*(1.0-z*z);
+acc(dx,i,g);acc(dx,i+16,r);atom(dw,h,g);atom(dw,h+16,r);}j=j+1;}
+}
+}
+@ptx(sm_75)
+fn vscale(q: u64, k: u64, v: u64, y: u64, dq: u64, dk: u64, dv: u64, dy: u64, rev: i64, count: i64) -> void {
+let t=block()*256+lane(); if t<count {
+let p=t/16*2048+t%16*64;let u=t*64;let dot=0.0;let j=0;
+while j<64 {dot=dot+get(q,p+j)*get(k,p+j)+get(q,p+j+1024)*get(k,p+j+1024);j=j+1;}
+let s=sig(dot);let g=0.0;j=0;while j<64 {let a=get(v,u+j);let b=sig(a);
+if rev==0 {store(y,u+j,(0.5+s)*a*b);}
+if rev>0 {let z=get(dy,u+j);g=g+z*a*b;acc(dv,u+j,z*(0.5+s)*b*(1.0+a*(1.0-b)));}j=j+1;}
+if rev>0 {g=g*s*(1.0-s);j=0;while j<64 {let i=p+j;acc(dq,i,g*get(k,i));acc(dk,i,g*get(q,i));acc(dq,i+1024,g*get(k,i+1024));acc(dk,i+1024,g*get(q,i+1024));j=j+1;}}
+}
+}
+@ptx(sm_75)
+fn pairs(q: u64, k: u64, v: u64, ph: u64, bank: u64, mat: u64, dq: u64, dk: u64, dv: u64, dp: u64, db: u64, dy: u64, rev: i64, count: i64) -> void {
+let t=block()*256+lane(); if t<count {
+let h=t%16;let i=t/768;let r=t/16%48;let j=i/48*48+r;
+if j<=i {
+let u=i*2048+h*64;let w=j*2048+h*64;let re=0.0;let im=0.0;let g=0.0;
+let l=0;while l<64 {
+ let a=get(q,u+l);let b=get(q,u+l+1024);let c=get(k,w+l);let d=get(k,w+l+1024);
+ re=re+a*c+b*d;im=im+a*d-b*c;
+ if rev>0 {g=g+get(dy,i*1024+h*64+l)*get(v,j*1024+h*64+l);}
+ l=l+1;}
+let overlap=0.0;l=0;while l<8 {overlap=overlap+get(bank,i*8+l)*get(bank,j*8+l);l=l+1;}
+let m=i*32+h;let n=j*32+h;let delta=get(ph,m)-get(ph,n);
+let e=exp(maxf(-30.0,minf(delta,0.0)))*0.125;let angle=get(ph,m+16)-get(ph,n+16);
+let cs=cos(angle);let sn=sin(angle);let coeff=e*(re*cs-im*sn);
+if rev==0 {store(mat,t,coeff*overlap);}
+if rev>0 {
+ let de=coeff*overlap*g; if delta< -30.0 {de=0.0;}
+ let dpv=-g*overlap*e*(re*sn+im*cs);
+ if i!=j {atom(dp,m,de);atom(dp,n,-de);atom(dp,m+16,dpv);atom(dp,n+16,-dpv);}
+ l=0;while l<8 {atom(db,i*8+l,g*coeff*get(bank,j*8+l));atom(db,j*8+l,g*coeff*get(bank,i*8+l));l=l+1;}
+ let dr=g*overlap*e*cs;let di=-g*overlap*e*sn;
+ if overlap>0.0 {l=0;while l<64 {
+ let aa=get(q,u+l);let bb=get(q,u+l+1024);let cc=get(k,w+l);let dd=get(k,w+l+1024);
+ atom(dq,u+l,dr*cc+di*dd);atom(dq,u+l+1024,dr*dd-di*cc);
+ atom(dk,w+l,dr*aa-di*bb);atom(dk,w+l+1024,dr*bb+di*aa);
+ atom(dv,j*1024+h*64+l,get(mat,t)*get(dy,i*1024+h*64+l));l=l+1;}}
+}}
+}
+}
+@ptx(sm_75)
+fn applymat(v: u64, mat: u64, y: u64, count: i64) -> void {
+let t=block()*256+lane(); if t<count {
+let i=t/1024;let h=t/64%16;let j=0;let sum=0.0;while j<=i%48 {sum=sum+get(mat,i*768+j*16+h)*get(v,(i/48*48+j)*1024+t%1024);j=j+1;}store(y,t,sum);
+}
+}
+@ptx(sm_75)
+fn head(x: u64, w: u64, logits: u64, count: i64) -> void {
+let t=block()*256+lane(); if t<count {
+let p=t/10*49152+48128;let u=(t%10+48)*1024;let j=0;let a=0.0;while j<1024 {a=fma(get(x,p+j),get(w,u+j),a);j=j+1;}store(logits,t,a);
+}
+}
+@ptx(sm_75)
+fn headgrad(x: u64, w: u64, dz: u64, dx: u64, dw: u64, count: i64) -> void {
+let t=block()*256+lane(); if t<count {
+let p=t/1024*49152+48128+t%1024;let j=0;let a=0.0;
+while j<10 {let u=(j+48)*1024+t%1024;let grad=get(dz,t/1024*10+j);
+atom(dw,u,grad*get(x,p));a=a+grad*get(w,u);j=j+1;}store(dx,p,a);
+}
+}
+@ptx(sm_75)
+fn lossgrad(logits: u64, labels: u64, dz: u64, batch: i64, count: i64) -> void {
+let t=block()*256+lane(); if t<count {
+let p=t*10;let j=0;let peak=get(logits,p);while j<10 {peak=maxf(peak,get(logits,p+j));j=j+1;}
+let tot=0.0;j=0;while j<10 {tot=tot+exp(get(logits,p+j)-peak);j=j+1;}
+j=0;while j<10 {let g=exp(get(logits,p+j)-peak)/tot;if j==byte(labels,t)-48 {g=g-1.0;}store(dz,p+j,g/real(batch));j=j+1;}
+}
+}
+

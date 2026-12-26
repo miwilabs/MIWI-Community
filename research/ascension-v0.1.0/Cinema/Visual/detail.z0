@@ -1,0 +1,52 @@
+// Bias-free detail regressor with four oriented second differences,
+// eight tanh units and a scalar output shared across RGB.
+@ptx(sm_75)
+fn fit(x:u64,w:u64,out:u64,grad:u64,offset:i64,learn:i64,count:i64)->void {
+ let i=block()*256+lane();if i<count {
+ let d=(i+offset)*5;let f=get(x,d);let g=get(x,d+1);let h=get(x,d+2);let k=get(x,d+3);
+ let j=0;let s=0.0;
+ while j<8 {
+ let p=j*5;let a=f*get(w,p)+g*get(w,p+1)+h*get(w,p+2)+k*get(w,p+3);
+ let b=2.0*sig(2.0*a)-1.0;
+ s=s+b*get(w,p+4);j=j+1;}
+ let err=s-get(x,d+4);store(out,i,err);
+ if learn==1 {
+ j=0;while j<8 {
+ let u=j*5;let v=f*get(w,u)+g*get(w,u+1)+h*get(w,u+2)+k*get(w,u+3);
+ let z=2.0*sig(2.0*v)-1.0;let delta=err*get(w,u+4)*(1.0-z*z);
+ atom(grad,u,delta*f);atom(grad,u+1,delta*g);atom(grad,u+2,delta*h);atom(grad,u+3,delta*k);atom(grad,u+4,err*z);
+ j=j+1;}
+ }
+ }
+}
+@ptx(sm_75)
+fn step(w:u64,grad:u64,m:u64,v:u64,rate:i64,count:i64)->void {
+ let i=block()*256+lane();if i<count {
+ let g=get(grad,i)/512.0;
+ let p=0.9*get(m,i)+0.1*g;let q=0.99*get(v,i)+0.01*g*g;
+ store(m,i,p);store(v,i,q);acc(w,i,-real(rate)*0.000001*p/(sqrt(q)+0.0000001));
+ }}
+@ptx(sm_75)
+fn splitrgb(src:u64,dst:u64,count:i64)->void {
+ let i=block()*256+lane();if i<count {
+ let v=integer(get(src,i));
+ store(dst,3*i,real(v/65536));store(dst,3*i+1,real((v/256)&255));store(dst,3*i+2,real(v&255));}}
+@ptx(sm_75)
+fn detail(src:u64,dst:u64,w:u64,width:i64,height:i64,count:i64)->void {
+ let i=block()*256+lane();if i<count {
+ let channel=0;let val=0;
+ while channel<3 {
+ let p=3*i+channel;let x=i%width;let y=i/width;let stride=width*3;let d=get(src,p);let s=0.0;
+ if x>0 {if x<width-1 {if y>0 {if y<height-1 {
+ let f=(d-0.5*(get(src,p-3)+get(src,p+3)))/64.0;
+ let g=(d-0.5*(get(src,p-stride)+get(src,p+stride)))/64.0;
+ let h=(d-0.5*(get(src,p-stride-3)+get(src,p+stride+3)))/64.0;
+ let k=(d-0.5*(get(src,p-stride+3)+get(src,p+stride-3)))/64.0;
+ let j=0;while j<8 {
+ let b=j*5;let a=f*get(w,b)+g*get(w,b+1)+h*get(w,b+2)+k*get(w,b+3);
+ s=s+(2.0*sig(2.0*a)-1.0)*get(w,b+4);j=j+1;}
+ }}}}
+ let refined=d+maxf(-8.0,minf(8.0,13.0*s));
+ val=val*256+integer(minf(255.0,maxf(0.0,refined+0.5)));channel=channel+1;}
+ store(dst,i,real(val));}}
+

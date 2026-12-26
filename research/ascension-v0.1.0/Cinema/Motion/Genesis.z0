@@ -1,0 +1,88 @@
+// Four observed frames. The centre frame has no read path in this kernel.
+// Bidirectional patch match plus a learned residual for the midpoint.
+@ptx(sm_75)
+fn trace(raw: u64, feat: u64, width: i64, height: i64, count: i64) -> void {
+ let t=block()*256+lane();if t<count {
+ let size=width*height;let i=t%size;let x=i%width;let y=i/width;
+ let a=(t/size*4+1)*size*3+i*3;let b=a+3*size;
+ let shift=0;let best=9999999.0;let base=0.0;
+ let radius=0;if x>=3 {if y>=3 {if x+3<width {if y+3<height {radius=2;}}}}
+ let dy=0-radius;while dy<=radius {
+ let dx=0-radius;while dx<=radius {
+ let p=3*(dy*width+dx);let cost=0.0;
+ let j=0;while j<5 {
+ let d=0;if radius>0 {if j==1 {d=3;}if j==2 {d=-3;}if j==3 {d=width*3;}if j==4 {d=0-width*3;}}
+ let q=real(byte(raw,a-p+d+1)-byte(raw,b+p+d+1));cost=cost+q*q;
+ j=j+1;}
+ if p==0 {base=cost;}
+ cost=cost+real(dx*dx+dy*dy)*6.0;
+ if cost<best {best=cost;shift=p;}
+ dx=dx+1;}dy=dy+1;}
+ let k=t*16;let c=0;
+ while c<3 {
+ let left=real(byte(raw,a+c));let right=real(byte(raw,b+c));
+ let mid=(left+right)*0.5;
+ let mc=0.5*real(byte(raw,a+c-shift)+byte(raw,b+c+shift));
+ let broad=0.5*real(byte(raw,a+c-3*size)+byte(raw,b+c+3*size));
+ store(feat,k+c,mid);
+ store(feat,k+3+c,mc-mid);
+ store(feat,k+6+c,(mid-broad)*0.125);
+ store(feat,k+9+c,(left-right)*0.5);
+ c=c+1;}
+ store(feat,k+12,sqrt(best)*0.01);store(feat,k+13,sqrt(base)*0.01);
+ store(feat,k+14,real(shift)/real(3*width));store(feat,k+15,1.0);
+ }
+}
+@ptx(sm_75)
+fn mix(feat: u64, weights: u64, target: u64, grad: u64, output: u64, train: i64, count: i64) -> void {
+ let t=block()*256+lane();if t<count {
+ let k=t*16;let u=0;let a=0.0;let b=0.0;let c=0.0;
+ while u<8 {
+ let j=0;let dot=0.0;
+ while j<16 {let f=get(feat,k+j);if j<12 {f=f*0.0078125;}
+ dot=dot+get(weights,u*20+j)*f;j=j+1;}
+ let h=sig(dot);
+ store(output,k+u,h);
+ a=a+h*get(weights,u*20+16);b=b+h*get(weights,u*20+17);c=c+h*get(weights,u*20+18);
+ u=u+1;}
+ let r=0;let da=0.0;let db=0.0;let dc=0.0;
+ while r<3 {
+ let m=get(feat,k+3+r);let l=get(feat,k+6+r);let v=get(feat,k+9+r);
+ let y=get(feat,k+r)+a*m+b*l+c*v;
+ if y<0.0 {y=0.0;}if y>255.0 {y=255.0;}
+ store(output,k+8+r,y);
+ if train==1 {let error=(y-real(byte(target,t*3+r)))*0.0001;
+ da=da+error*m;db=db+error*l;dc=dc+error*v;}
+ r=r+1;}
+ if train==1 {
+ let hidx=0;while hidx<8 {
+ let index=hidx*20;let z=get(output,k+hidx);
+ let back=(da*get(weights,index+16)+db*get(weights,index+17)+dc*get(weights,index+18))*z*(1.0-z);
+ atom(grad,index+16,da*z);atom(grad,index+17,db*z);atom(grad,index+18,dc*z);
+ let w=0;while w<16 {let ft=get(feat,k+w);if w<12 {ft=ft*0.0078125;}
+ atom(grad,index+w,back*ft);w=w+1;}
+ hidx=hidx+1;}
+ }
+ }
+}
+@ptx(sm_75)
+fn step(weights: u64, grad: u64, m: u64, v: u64, batch: i64, rate: i64, count: i64) -> void {
+ let t=block()*256+lane();if t<count {
+ let g=get(grad,t)/real(batch);let a=0.9*get(m,t)+0.1*g;let b=0.99*get(v,t)+0.01*g*g;
+ store(m,t,a);store(v,t,b);
+ acc(weights,t,real(rate)*(-0.000001)*a/(sqrt(b)+0.000001));
+ }
+}
+@ptx(sm_75)
+fn pack(output: u64, pixels: u64, count: i64) -> void {
+ let t=block()*256+lane();if t<count {
+ let j=t*16+8;
+ let x=65536*integer(get(output,j)+0.5)+256*integer(get(output,j+1)+0.5)+integer(get(output,j+2)+0.5);
+ store(pixels,t,real(x));}
+}
+@ptx(sm_75)
+fn still(raw: u64, pixels: u64, count: i64) -> void {
+ let t=block()*256+lane();if t<count {
+ let j=t*3;store(pixels,t,real(65536*byte(raw,j)+256*byte(raw,j+1)+byte(raw,j+2)));}
+}
+

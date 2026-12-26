@@ -1,0 +1,39 @@
+// MIWI Z3R0 v3 custom integer device intrinsics. Buffer parameters are device addresses.
+// Launch observations with 384 blocks of 256 threads.
+@causal @ptx(sm_75)
+fn observations(src: u64, hist: u64, seed: i64) -> void {
+ let t = block() * 256 + lane();
+ if t < 98301 {
+  let z = load8(src,t);
+  let y = load8(src,t+1);
+  let x = load8(src,t+2);
+  let next = load8(src,t+3);
+  let slot = 256 + x * 16 + ((((y * (seed+1)) / 16) ^ (z / 16)) & 15);
+  atomic_add(hist,x*256+next,1);
+  atomic_add(hist,slot*256+next,1);
+  atomic_add(hist,1114112+x,1);
+  atomic_add(hist,1114112+slot,1);
+ }
+}
+// Launch coarse rows, then residual rows. Within each pass rows are independent.
+@causal @ptx(sm_75)
+fn descent(hist: u64, weights: u64, first: i64) -> void {
+ let row = block() + first;
+ let idx = row * 256 + lane();
+ let prior = 64;
+ let alpha = 16;
+ if first > 0 {
+  prior = load32(weights,(block()/16)*256+lane());
+  alpha = 48;
+ }
+ let denom = load32(hist,1114112+row) + alpha;
+ let goal = load32(hist,idx) * 16384 + prior * alpha;
+ let value = prior;
+ let step = 0;
+ while step < 8 {
+  value = value - (denom*value - goal)/(2*denom);
+  step = step + 1;
+ }
+ if value < 1 { value = 1; }
+ store32(weights,idx,value);
+}
