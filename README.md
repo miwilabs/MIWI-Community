@@ -31,6 +31,10 @@ python miwi.py mesh "bronze torus" demo.obj
 
 The JSON contains one camera pose per frame, lens and focus values and stereo timeline markers at 48 kHz. Frame 48 lands at sample 96000. The OBJ is procedural geometry selected by keywords. Choose new filenames for each export. These commands plan and model a scene. They do not synthesize a new film.
 
+## Continue with training and Cortex
+
+[Run the motion trainer and reversible Cortex example](research/motion/README.md). The offline smoke test needs no downloads. The separate 96-clip replay uses a pinned public source manifest. This update also fixes two gradient launch counts in the Backprop host. It leaves the original checkpoint files unchanged.
+
 ## Try the model research
 
 The [Ascension v0.1.0 snapshot](research/ascension-v0.1.0/) preserves the original mixed research release. Run its instructions from that subdirectory. Download [the matching weights](https://github.com/miwilabs/Ascension/releases/tag/v0.1.0) there, verify the manifest, and keep the weights out of Git. GPU examples need a compatible NVIDIA driver. Media rendering also uses Node.js. See the [media examples](research/ascension-v0.1.0/MEDIA.md).
