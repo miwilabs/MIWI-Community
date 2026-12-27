@@ -1,0 +1,139 @@
+// Ascension motion. Given known poses at -h,0,h,2h, reconstruct h/2.
+@ptx(sm_75)
+fn features(raw:u64,rows:u64,out:u64,count:i64)->void {
+ let i=block()*256+lane();
+ if i<count {
+  let r=i/93;
+  let k=i%93;
+  let base=integer(get(rows,r*2))*96+3+k;
+  let h=integer(get(rows,r*2+1))*96;
+  let a0=base-k%3+(k+0)%3;
+  let x00=get(raw,a0-h);
+  let x01=get(raw,a0);
+  let x02=get(raw,a0+h);
+  let x03=get(raw,a0+h+h);
+  let x04=get(raw,a0+h/2);
+  let v00=x01-x00;if v00>180.0 {v00=v00-360.0;}if v00<-180.0 {v00=v00+360.0;}
+  let v01=x02-x01;if v01>180.0 {v01=v01-360.0;}if v01<-180.0 {v01=v01+360.0;}
+  let v02=x03-x02;if v02>180.0 {v02=v02-360.0;}if v02<-180.0 {v02=v02+360.0;}
+  let v03=x04-x01;if v03>180.0 {v03=v03-360.0;}if v03<-180.0 {v03=v03+360.0;}
+  let a1=base-k%3+(k+1)%3;
+  let x10=get(raw,a1-h);
+  let x11=get(raw,a1);
+  let x12=get(raw,a1+h);
+  let x13=get(raw,a1+h+h);
+  let v10=x11-x10;if v10>180.0 {v10=v10-360.0;}if v10<-180.0 {v10=v10+360.0;}
+  let v11=x12-x11;if v11>180.0 {v11=v11-360.0;}if v11<-180.0 {v11=v11+360.0;}
+  let v12=x13-x12;if v12>180.0 {v12=v12-360.0;}if v12<-180.0 {v12=v12+360.0;}
+  let a2=base-k%3+(k+2)%3;
+  let x20=get(raw,a2-h);
+  let x21=get(raw,a2);
+  let x22=get(raw,a2+h);
+  let x23=get(raw,a2+h+h);
+  let v20=x21-x20;if v20>180.0 {v20=v20-360.0;}if v20<-180.0 {v20=v20+360.0;}
+  let v21=x22-x21;if v21>180.0 {v21=v21-360.0;}if v21<-180.0 {v21=v21+360.0;}
+  let v22=x23-x22;if v22>180.0 {v22=v22-360.0;}if v22<-180.0 {v22=v22+360.0;}
+  store(out,i+0*count,v00/8.0);
+  store(out,i+1*count,v01/8.0);
+  store(out,i+2*count,v02/8.0);
+  store(out,i+3*count,1.0);
+  store(out,i+4*count,maxf(v00,-v00)/8.0);
+  store(out,i+5*count,maxf(v01,-v01)/8.0);
+  store(out,i+6*count,maxf(v02,-v02)/8.0);
+  store(out,i+7*count,real(h)/1536.0);
+  store(out,i+8*count,v10/8.0);
+  store(out,i+9*count,v11/8.0);
+  store(out,i+10*count,v12/8.0);
+  store(out,i+11*count,v20/8.0);
+  store(out,i+12*count,v21/8.0);
+  store(out,i+13*count,v22/8.0);
+  store(out,i+14*count,(v00-v02)/8.0);
+  store(out,i+15*count,(v00+v02-v01*2.0)/8.0);
+  store(out,i+16*count,maxf(v00-v02,v02-v00)/8.0);
+  store(out,i+17*count,real(k/3)/31.0);
+  store(out,i+18*count,x01/180.0);
+  store(out,i+19*count,x02/180.0);
+  store(out,i+20*count,v01*0.5);
+  store(out,i+21*count,v03);
+ }
+}
+@ptx(sm_75)
+fn predict(bank:u64,w:u64,out:u64,back:u64,pitch:i64,offset:i64,dims:i64,units:i64,learn:i64,mode:i64,count:i64)->void {
+ let i=block()*256+lane();
+ if i<count {
+  let t=offset+i;let base=get(bank,20*pitch+t);let resid=0.0;
+  if mode==0 {
+   let j=0;
+   while j<units {
+    let b=j*(dims+1);
+    let k=0;let x=0.0;
+    while k<dims {
+     x=fma(get(w,b+k),get(bank,t+k*pitch),x);k=k+1;
+    }
+    let z=2.0*sig(2.0*x)-1.0;
+    if learn==1 {store(back,i+j*count,z);}
+    resid=fma(z,get(w,b+dims),resid);
+    j=j+1;
+   }
+   if learn==1 {
+    let err=resid+(base-get(bank,t+21*pitch))/8.0;
+    j=0;
+    while j<units {
+     let p=i+j*count;let u=get(back,p);
+     store(back,p,err*get(w,j*(dims+1)+dims)*(1.0-u*u));
+     store(back,p+units*count,err*u);
+     j=j+1;
+    }
+   }
+  }
+  if mode==2 {resid=(get(bank,t)-get(bank,t+2*pitch))*0.125;}
+  let yy=base+minf(75.0,maxf(-75.0,resid*8.0));
+  store(out,i,yy);
+ }
+}
+@ptx(sm_75)
+fn update(bank:u64,back:u64,w:u64,m:u64,v:u64,pitch:i64,offset:i64,dims:i64,units:i64,rate:i64,batch:i64)->void {
+ let b=block();let j=b/(dims+1);let k=b%(dims+1);let a=lane();
+ let g=0.0;let i=a;
+ if k<dims {
+  while i<batch {
+   g=fma(get(back,j*batch+i),get(bank,k*pitch+offset+i),g);i=i+256;
+  }
+ }
+ if k==dims {
+  while i<batch {g=g+get(back,(j+units)*batch+i);i=i+256;}
+ }
+ put(a,g);sync();let div=128;
+ while div>0 {
+  if a<div {put(a,sh(a)+sh(a+div));}
+  sync();div=div/2;
+ }
+ if a==0 {
+  let mean=sh(0)/real(batch);
+  let mm=0.9*get(m,b)+0.1*mean;
+  let vv=0.99*get(v,b)+0.01*mean*mean;
+  store(m,b,mm);store(v,b,vv);
+  acc(w,b,-real(rate)*0.000001*mm/(sqrt(vv)+0.0000001));
+ }
+}
+@ptx(sm_75)
+fn metric(bank:u64,out:u64,prev:u64,result:u64,pitch:i64,offset:i64,temporal:i64,count:i64)->void {
+ let j=block();let a=lane();let i=j*256+a;
+ let err=0.0;let flicker=0.0;
+ if i<count {
+  err=get(out,i)-get(bank,i+offset+21*pitch);
+  if temporal>0 {
+   if temporal==2 {flicker=err-get(prev,i);}
+   store(prev,i,err);
+  }
+ }
+ put(a,err*err);put(a+256,maxf(-err,err));put(a+512,flicker*flicker);sync();
+ let div=128;
+ while div>0 {
+  if a<div {
+   put(a,sh(a)+sh(a+div));put(a+256,sh(a+256)+sh(a+div+256));put(a+512,sh(a+512)+sh(a+div+512));
+  }
+  sync();div=div/2;
+ }
+ if a==0 {store(result,j*3,sh(0));store(result,j*3+1,sh(256));store(result,j*3+2,sh(512));}
+}

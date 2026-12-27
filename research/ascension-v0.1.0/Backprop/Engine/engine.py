@@ -128,8 +128,8 @@ def execute(records,train):
  if train:
   upload(host+T,records[48::49])
   dz=alloc(B*10)
-  run('lossgrad',B*10,logits,host+T,dz,B)
-  run('headgrad',L,h[0],W[emb],dz,h[1],G[emb])
+  run('lossgrad',B,logits,host+T,dz,B)
+  run('headgrad',B*D,h[0],W[emb],dz,h[1],G[emb])
   for op,args in reversed(rev):op(*args)
   sync()
  return scores
